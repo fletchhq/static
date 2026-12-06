@@ -4,8 +4,8 @@ github.com/coder/websocket v1.8.15 h1:6B2JPeOGlpff2Uz6vOEH1Vzpi0iUz20A+lPVhPHtNU
 github.com/coder/websocket v1.8.15/go.mod h1:NX3SzP+inril6yawo5CQXx8+fk145lPDC6pumgx0mVg=
 github.com/dustin/go-humanize v1.1.0 h1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=
 github.com/dustin/go-humanize v1.1.0/go.mod h1:hc1CvRkJMsgxqjmjMQF3QNRAZBwY8AXBAzKYoSX9sFI=
-github.com/fletchhq/fletch v0.3.0 h1:c4ZeT0cf9ciY/mMDbUg6g1NwukIzYr2QjzaGyrYu9OI=
-github.com/fletchhq/fletch v0.3.0/go.mod h1:j3KJeYZxf/vrymcrzlpuJhPA+09/FFedM+Cb6ydgwWI=
+github.com/fletchhq/fletch v0.3.1-0.20261206081704-2c85f2f286f7 h1:zo5FGYs5XjuPS0UiDlfGnmcq9znoD4Mndx6L98D+qjo=
+github.com/fletchhq/fletch v0.3.1-0.20261206081704-2c85f2f286f7/go.mod h1:j3KJeYZxf/vrymcrzlpuJhPA+09/FFedM+Cb6ydgwWI=
 github.com/fletchhq/fletch/alpine v0.3.0 h1:kE6AyUbQE0OTfAQxTa0vIz6GJiXt1x0giI53sw44Fss=
 github.com/fletchhq/fletch/alpine v0.3.0/go.mod h1:NDXtXDnKOhDIPuiw1dAor2x6hAj/P0YQFenBDvH6hUM=
 github.com/fletchhq/fletch/assets v0.3.0 h1:yLo2JcALB8mMIaIWdX9rgTCLTuIMHciVopEDDbv3/o0=
@@ -14,8 +14,8 @@ github.com/fletchhq/fletch/audit v0.3.0 h1:AdeMW3zhcjrtQ4RHOskUwrKIQdZFA9VvYJ+TO
 github.com/fletchhq/fletch/audit v0.3.0/go.mod h1:ohTA+qwZ1FxBNZgs50tTlWwULMmxVdqmJnKnTI7qHMY=
 github.com/fletchhq/fletch/auth v0.3.0 h1:cefqTfyAdwTim9yA9ZWQ1BOLzn8FDXNzmrPIzfM/Yvk=
 github.com/fletchhq/fletch/auth v0.3.0/go.mod h1:+qnRf27ExfK/3TLXeLtEkvcJRcylitj++VB8TI2utnk=
-github.com/fletchhq/fletch/ax v0.3.0 h1:ecIliguptFn4iepD+CPGovYxKMjSw754D0zhCItYq9Y=
-github.com/fletchhq/fletch/ax v0.3.0/go.mod h1:7xOoUiWJw5RJBciLRo69MDEpCyrS3c+Rea9G1WTGWtQ=
+github.com/fletchhq/fletch/ax v0.3.1-0.20261206081704-2c85f2f286f7 h1:2wNBssBb6pKzJFQCq5H3vWMXeq+vGeEf5pdIscMu8gU=
+github.com/fletchhq/fletch/ax v0.3.1-0.20261206081704-2c85f2f286f7/go.mod h1:7xOoUiWJw5RJBciLRo69MDEpCyrS3c+Rea9G1WTGWtQ=
 github.com/fletchhq/fletch/cache v0.3.0 h1:YRxdkI4mPfTrv6e0XDdwo2P79URWGvJUPPVHwA/pJug=
 github.com/fletchhq/fletch/cache v0.3.0/go.mod h1:7Jg23vFiIZVzJZPvIhk/tjMJQNH7HxmW1KqUPJl/jy0=
 github.com/fletchhq/fletch/cli v0.3.0 h1:qVmEf5qW6T5T+7MUkPLRX1mgsDniZShmXDPPbGaZjUU=
@@ -32,8 +32,8 @@ github.com/fletchhq/fletch/httpengine v0.3.0 h1:2iTPQfjHDavsSfEQXZRVcrAkihHijI3K
 github.com/fletchhq/fletch/httpengine v0.3.0/go.mod h1:l1T4dU38btr11yTQeHLRAw76HbiPhy7hyXH1DgETQcw=
 github.com/fletchhq/fletch/images v0.3.0 h1:6/kw102EhaoqVhlF2U0H2E/aYIFhCaaJzwGIWgwxOiY=
 github.com/fletchhq/fletch/images v0.3.0/go.mod h1:bPctu9Ske53uc1TFzLZxGg7JAyZg0cdYy0yvpYmBVwQ=
-github.com/fletchhq/fletch/live v0.3.0 h1:KwhWCX/AMEbvXWBrk1KKdtVefaK2NY0NU63kyifSj/k=
-github.com/fletchhq/fletch/live v0.3.0/go.mod h1:UGS55bQ38BdkZEXLOwaWz0ELqNfpgAHRze/Nu5593Sw=
+github.com/fletchhq/fletch/live v0.3.1-0.20261206081704-2c85f2f286f7 h1:CkdVunsFkcdhcnrCcWnjNk7RTOTp2jc8Tj4hZet5Jrs=
+github.com/fletchhq/fletch/live v0.3.1-0.20261206081704-2c85f2f286f7/go.mod h1:UGS55bQ38BdkZEXLOwaWz0ELqNfpgAHRze/Nu5593Sw=
 github.com/fletchhq/fletch/mail v0.3.0 h1:4K7JkDtc4wq59IRkgvowvIoOLQdgwmF2t0X8o8R0xlM=
 github.com/fletchhq/fletch/mail v0.3.0/go.mod h1:FDwIlsBKDaWCiYyTh0PHoGY5uxnPg5VB9ecRPylpRHE=
 github.com/fletchhq/fletch/nock v0.3.0 h1:LDmY8LHVXpjW805zsqPglnimLOgKAZGr1AJ/l+rExEc=
@@ -44,8 +44,8 @@ github.com/fletchhq/fletch/quiver v0.3.0 h1:bmru6g8nqo23AsdQXK8pDS85dgLKGIvPM6A8
 github.com/fletchhq/fletch/quiver v0.3.0/go.mod h1:7ePADCuzwFec+jsgDS2Fz5xlJupbjs6IieOEp5vIfaU=
 github.com/fletchhq/fletch/quiver/sqlite v0.3.0 h1:gDgX7V6IhW+n/IWOkQfOfT7kkFaGZnr/XZyBy+B9VIA=
 github.com/fletchhq/fletch/quiver/sqlite v0.3.0/go.mod h1:pNGA2AIVQcu6kEJes2mRd/X0nGoDPIXZ25wlZ7IhmEE=
-github.com/fletchhq/fletch/router v0.3.0 h1:LORa+g0vUU8aecL+w7fR70WehAlxNZgoz9r7dn265iw=
-github.com/fletchhq/fletch/router v0.3.0/go.mod h1:741qhuU2tA9kux8evSVqZT3/FQ4qCga8Ybh68tg8f64=
+github.com/fletchhq/fletch/router v0.3.1-0.20261206081704-2c85f2f286f7 h1:CcTFK+mRjXCXFAA0F2+UTHTft5SlNZdhiEd9fBDSX3Q=
+github.com/fletchhq/fletch/router v0.3.1-0.20261206081704-2c85f2f286f7/go.mod h1:741qhuU2tA9kux8evSVqZT3/FQ4qCga8Ybh68tg8f64=
 github.com/fletchhq/fletch/storage v0.3.0 h1:ZDzi6YhZuAS/WUvQWVjwTAZgCzg6Ao8iF30wTWl0Rr4=
 github.com/fletchhq/fletch/storage v0.3.0/go.mod h1:E0jnLsz1WhW6m6SP/BffP2VcpK+nSTfg+b6/iQy0Eqs=
 github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=

@@ -3,10 +3,10 @@ module github.com/fletchhq/static/examples/brochure
 go 1.27
 
 require (
-	github.com/fletchhq/fletch v0.3.0
-	github.com/fletchhq/fletch/ax v0.3.0
+	github.com/fletchhq/fletch v0.3.1-0.20261206081704-2c85f2f286f7
+	github.com/fletchhq/fletch/ax v0.3.1-0.20261206081704-2c85f2f286f7
 	github.com/fletchhq/fletch/cli v0.3.0
-	github.com/fletchhq/fletch/router v0.3.0
+	github.com/fletchhq/fletch/router v0.3.1-0.20261206081704-2c85f2f286f7
 	github.com/fletchhq/static v0.0.0
 )
 
@@ -23,7 +23,7 @@ require (
 	github.com/fletchhq/fletch/data v0.3.0 // indirect
 	github.com/fletchhq/fletch/httpengine v0.3.0 // indirect
 	github.com/fletchhq/fletch/images v0.3.0 // indirect
-	github.com/fletchhq/fletch/live v0.3.0 // indirect
+	github.com/fletchhq/fletch/live v0.3.1-0.20261206081704-2c85f2f286f7 // indirect
 	github.com/fletchhq/fletch/mail v0.3.0 // indirect
 	github.com/fletchhq/fletch/nock v0.3.0 // indirect
 	github.com/fletchhq/fletch/pubsub v0.3.0 // indirect

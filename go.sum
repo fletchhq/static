@@ -6,6 +6,8 @@ github.com/fletchhq/fletch/cli v0.3.0 h1:qVmEf5qW6T5T+7MUkPLRX1mgsDniZShmXDPPbGa
 github.com/fletchhq/fletch/cli v0.3.0/go.mod h1:oKSdSxPiTIwbD4B9hcK9fGmkFdAfKdbcF9MIAznCIQw=
 github.com/fletchhq/fletch/router v0.3.0 h1:LORa+g0vUU8aecL+w7fR70WehAlxNZgoz9r7dn265iw=
 github.com/fletchhq/fletch/router v0.3.0/go.mod h1:741qhuU2tA9kux8evSVqZT3/FQ4qCga8Ybh68tg8f64=
+github.com/fletchhq/fletch/router v0.3.1-0.20261206081704-2c85f2f286f7 h1:CcTFK+mRjXCXFAA0F2+UTHTft5SlNZdhiEd9fBDSX3Q=
+github.com/fletchhq/fletch/router v0.3.1-0.20261206081704-2c85f2f286f7/go.mod h1:741qhuU2tA9kux8evSVqZT3/FQ4qCga8Ybh68tg8f64=
 github.com/xyproto/randomstring v1.0.5 h1:YtlWPoRdgMu3NZtP45drfy1GKoojuR7hmRcnhZqKjWU=
 github.com/xyproto/randomstring v1.0.5/go.mod h1:rgmS5DeNXLivK7YprL0pY+lTuhNQW3iGxZ18UQApw/E=
 golang.org/x/net v0.63.0 h1:HCoTmNh9EpD1PpK8gBNFY4gcTY4N+KQEO8ylfIKqFJ0=
