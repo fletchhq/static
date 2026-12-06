@@ -1,6 +1,6 @@
 ---
 name: static
-description: Read when working with github.com/fletchhq/static: static export (cloudflare, vercel, netlify, github-pages, plain), split deploy with a Fletch backend (static.Backend, Live shells, verify-backend), preview server, hybrid Prerender/FromFS, Markdown collections, RSS/Atom/JSON feeds, static search, OG images, Cloudflare/Netlify direct deployers, or S001–S036, SEO001–SEO007, and STATIC_* diagnostics.
+description: Read when working with github.com/fletchhq/static: static exports, split deploys with a Fletch backend (static.Backend, Live shells, verify-backend), target preview, hybrid Prerender/FromFS, content collections, feeds, search, OG cards, direct deployers, or S001–S036 / SEO001–SEO007 / STATIC_* diagnostics.
 ---
 
 # Fletch Static
@@ -19,11 +19,11 @@ Full reference: `docs/static.md`.
 - Verify output locally with the pure-Go `preview` server, which emulates all 5 targets.
 
 ## Split Deploy (static site + Fletch backend)
-- Declare the backend on the static side: `static.Backend("https://app.example.com", static.Dynamic("/app/*"), static.Credentials())`; add `static.Proxy()` (optionally `static.LiveDirect()`) for a same-origin host proxy, `static.LiveShell(route, static.Empty)` to skip `Mount` at export, and `static.Rewrite(from, to)` for 200 rewrites. `--backend` > `Backend(url)` > `$FLETCH_BACKEND_URL`.
-- Enable it on the backend: `fletch.WithStaticFrontend(fletch.StaticFrontend{Origins: []string{"https://example.com"}, Credentials: true, Forms: []string{"/contact"}})`, with Live pages mounted via `fletch.MountLive` inside `fletch.WithRoutes`. Skip `auth.CSRF`'s cookie on export GETs (`router.ExportFrom(ctx)` with `!info.Probe`) or the export reports S003.
-- Live pages export as shells joining `/_fletch/live{path}`; Dynamic links and backend form posts are rewritten to the backend (S020) unless proxied; CSP gets `connect-src`/`form-action` (S024); the export writes `/_fletch/static.json` and fails on S017–S027/S031 proofs before writing.
-- Targets: cloudflare writes `fletch-proxy.js` + `.assetsignore` (wrangler `main`, `run_worker_first`); netlify `_redirects` 200 proxies; vercel routes; plain `proxy.nginx.conf`/`proxy.caddy`; github-pages refuses `Proxy`/`Rewrite` (S022). Netlify/Vercel keep Live direct (S022 warning).
-- Verify the deployed backend with `verify-backend [--dir dist] [--require-build-match] [--site-check]` or `export --verify-backend` (S031–S036); run everything locally with `preview --backend auto`; inspect with `topology --json`. CI recipe: `deploy/github-actions/split-deploy.yml`. Example: `examples/split`.
+- Configure the static side with `static.Backend("https://app.example.com", static.Dynamic("/app/*"), static.Credentials())`. Add `static.Proxy()` (optionally `static.LiveDirect()`) for a same-origin host proxy, `static.LiveShell(route, static.Empty)` to skip `Mount` during export, and `static.Rewrite(from, to)` for 200 rewrites. Backend URL precedence: `--backend` > `Backend(url)` > `$FLETCH_BACKEND_URL`.
+- Configure the Fletch backend with `fletch.WithStaticFrontend(fletch.StaticFrontend{Origins: []string{"https://example.com"}, Credentials: true, Forms: []string{"/contact"}})` and mount Live pages via `fletch.MountLive` inside `fletch.WithRoutes`. Skip `auth.CSRF`'s cookie on export GETs (`router.ExportFrom(ctx)` with `!info.Probe`), or the export fails with `S003`.
+- At export time, Live pages emit shells that connect to `/_fletch/live{path}`. Unproxied dynamic links and backend form posts rewrite to the backend (`S020`), CSP receives `connect-src`/`form-action` (`S024`), and `/_fletch/static.json` is written. Proofs `S017–S027` and `S031` run before any files are written.
+- Per-target proxy output: `cloudflare` writes `fletch-proxy.js` and `.assetsignore` (`wrangler` `main`, `run_worker_first`); `netlify` writes `_redirects` 200 proxies; `vercel` writes routes; `plain` writes `proxy.nginx.conf` and `proxy.caddy`; `github-pages` rejects `Proxy`/`Rewrite` (`S022`). Netlify and Vercel keep Live direct (`S022` warning).
+- Verify a live backend with `verify-backend [--dir dist] [--require-build-match] [--site-check]` or `export --verify-backend` (`S031–S036`). Test the full setup locally with `preview --backend auto`, and inspect the resolved wiring with `topology --json`. See `deploy/github-actions/split-deploy.yml` for CI and `examples/split` for a working app.
 
 ## Hybrid Prerendering and Embedded Exports
 - Wrap live Fletch routes with `static.Prerender(app, opts...)`, configuring `static.Routes(...)`, `static.Paths(routeName, params)`, `static.Warm(static.AtBoot|static.Lazy)`, and optional `static.Revalidate(d)` (`0` holds until `Invalidate`).
