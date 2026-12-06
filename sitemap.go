@@ -62,8 +62,7 @@ func (e *exporter) sitemapURLs() []sitemapURL {
 	seen := map[string]bool{}
 	for _, k := range sortedKeys(e.pages) {
 		pg := e.pages[k]
-		if !pg.html || pg.res.status != 200 || pg.facts.noindex || pg.res.meta.noIndex ||
-			strings.Contains(strings.ToLower(pg.res.header.Get("X-Robots-Tag")), "noindex") {
+		if !indexable(pg) {
 			continue
 		}
 		loc := e.site.String() + e.base + e.canonicalURL(pg.url)

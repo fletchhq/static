@@ -51,6 +51,7 @@ func (s *Site) exportCommand() cli.Command {
 			fs.Bool("vercel-json", false, "with --target vercel, write plain files and a vercel.json instead of the Build Output API layout")
 			fs.String("cname", "", "with --target github-pages, the custom domain for the CNAME file (default: the --url host, unless a github.io address)")
 			fs.Bool("write-workflow", false, "with --target github-pages, create .github/workflows/pages.yml if it does not exist")
+			fs.Bool("pagefind", false, "also run the pagefind binary (must be on PATH) over the export")
 			fs.Bool("serve", false, "preview the export after writing it")
 			fs.Int("port", 4321, "preview port (with --serve)")
 		},
@@ -74,11 +75,11 @@ func (s *Site) runExport(ctx context.Context, c *cli.Context) error {
 		Out: c.String("out"), Target: t, URL: c.String("url"), Base: c.String("base"), Host: c.String("host"),
 		Drafts: c.Bool("drafts"), NoIndex: c.Bool("noindex"), Verify: c.Bool("verify"), Allow: allow,
 		DryRun: c.Bool("dry-run"), PageTimeout: c.Duration("page-timeout"),
-		VercelJSON: c.Bool("vercel-json"), CNAME: c.String("cname"),
+		VercelJSON: c.Bool("vercel-json"), CNAME: c.String("cname"), Pagefind: c.Bool("pagefind"),
 	}
 	rep, err := s.Export(ctx, o)
 	if rep == nil {
-		if err != nil && (o.VercelJSON || o.CNAME != "") {
+		if err != nil && (o.VercelJSON || o.CNAME != "" || o.Pagefind) {
 			return fmt.Errorf("%w: %v", cli.ErrUsage, err)
 		}
 		return err

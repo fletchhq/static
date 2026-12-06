@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/fletchhq/fletch/router"
+	"github.com/fletchhq/static/search"
 )
 
 // App is what the exporter renders. *fletch.App satisfies it, and so does any
@@ -86,6 +87,8 @@ type config struct {
 	publicDir string
 	cspStrict bool
 	checks    []Check
+	searchOn  bool
+	search    []search.Option
 }
 
 // URL sets the site's public URL, such as "https://fletch.page". It sets the
@@ -144,6 +147,17 @@ func Checks(checks ...Check) Option {
 	return func(c *config) { c.checks = append(c.checks, checks...) }
 }
 
+// Search builds a full-text search index of the exported pages: the index
+// in /_search/index.json (sharded above 1 MiB) and the browser client in
+// /_search/client.js. Pages marked noindex are left out; opts narrow it
+// further, such as search.Include("/docs/*"). See package search.
+func Search(opts ...search.Option) Option {
+	return func(c *config) {
+		c.searchOn = true
+		c.search = append(c.search, opts...)
+	}
+}
+
 // Site is a configured exporter for one app.
 type Site struct {
 	app App
@@ -196,4 +210,8 @@ type ExportOptions struct {
 	// Default: the host of the site URL, unless it is a github.io, localhost
 	// or loopback address.
 	CNAME string
+	// Pagefind runs the pagefind binary, which must be on PATH, over the
+	// written site before it replaces the previous export. It writes its own
+	// index to /pagefind/, next to any static.Search index.
+	Pagefind bool
 }

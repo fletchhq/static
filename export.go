@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"os/exec"
 	"path"
 	"path/filepath"
 	"runtime"
@@ -66,6 +67,7 @@ type exporter struct {
 	hostFiles map[string][]byte
 	links     []link
 	csp       string
+	pagefind  string
 }
 
 func (s *Site) newExporter(o ExportOptions) (*exporter, error) {
@@ -96,6 +98,13 @@ func (s *Site) newExporter(o ExportOptions) (*exporter, error) {
 		if !validCNAME(o.CNAME) {
 			return nil, fmt.Errorf("static: CNAME %q must be a bare domain such as docs.example.com", o.CNAME)
 		}
+	}
+	if o.Pagefind && !o.DryRun {
+		p, err := exec.LookPath("pagefind")
+		if err != nil {
+			return nil, errors.New("static: Pagefind needs the pagefind binary on PATH; static.Search builds an index without it")
+		}
+		e.pagefind = p
 	}
 	if e.timeout <= 0 {
 		e.timeout = 30 * time.Second
@@ -179,7 +188,7 @@ func (s *Site) Export(ctx context.Context, o ExportOptions) (*Report, error) {
 	}
 	if !o.DryRun {
 		w := time.Now()
-		if err := writeAtomic(ctx, out, e.target, built); err != nil {
+		if err := writeAtomic(ctx, out, e.target, built, e.runPagefind); err != nil {
 			return rep, err
 		}
 		rep.Timings.WriteMS = ms(since(w))
@@ -223,6 +232,10 @@ func (e *exporter) build(ctx context.Context) (*Built, timings, error) {
 	e.extraSet = make(map[string]bool, len(e.extra))
 	for _, f := range e.extra {
 		e.extraSet[f.Path] = true
+	}
+	if e.cfg.searchOn {
+		e.extraSet[searchIndexFile] = true
+		e.extraSet[searchClientFile] = true
 	}
 	e.crawl(ctx)
 	e.checkFragments()
@@ -646,6 +659,7 @@ func (e *exporter) assemble() *Built {
 	b.Files = append(b.Files, e.extra...)
 
 	e.addGenerated(b)
+	e.addSearch(b)
 	b.Redirects = e.finalRedirects()
 	if e.target.Limits().RedirectPages {
 		e.addRedirectStubs(b)
@@ -700,9 +714,10 @@ func (e *exporter) checkCollisions(b *Built) {
 	}
 }
 
-// writeAtomic writes the export into a fresh sibling directory and renames
-// it over out, so a failure leaves the previous export in place.
-func writeAtomic(ctx context.Context, out string, t Target, b *Built) error {
+// writeAtomic writes the export into a fresh sibling directory, runs post on
+// it when post is not nil, and renames it over out, so a failure leaves the
+// previous export in place.
+func writeAtomic(ctx context.Context, out string, t Target, b *Built, post func(ctx context.Context, dir string) error) error {
 	out = filepath.Clean(out)
 	if err := os.MkdirAll(filepath.Dir(out), 0o755); err != nil {
 		return err
@@ -723,6 +738,12 @@ func writeAtomic(ctx context.Context, out string, t Target, b *Built) error {
 	if err != nil {
 		os.RemoveAll(tmp)
 		return fmt.Errorf("static: target %s: %w", t.Name(), err)
+	}
+	if post != nil {
+		if err := post(ctx, filepath.Join(tmp, filepath.FromSlash(siteRoot(t)))); err != nil {
+			os.RemoveAll(tmp)
+			return err
+		}
 	}
 	old := ""
 	if _, err := os.Stat(out); err == nil {
