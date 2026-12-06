@@ -1,0 +1,9 @@
+{{define "content"}}<h1>Contact</h1>
+<p>Tell us about your project. We reply within two working days.</p>
+<form class="contact" action="https://formspree.io/f/xbrochure" method="post">
+  <label>Name <input type="text" name="name" autocomplete="name" required></label>
+  <label>Email <input type="email" name="email" autocomplete="email" required></label>
+  <label>Message <textarea name="message" rows="5" required></textarea></label>
+  <input type="hidden" name="_subject" value="New enquiry from the website">
+  <button type="submit">Send message</button>
+</form>{{end}}

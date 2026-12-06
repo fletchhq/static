@@ -1,0 +1,30 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{if eq .Page.Name "home"}}{{.Page.Title}}{{else}}{{.Page.Title}} · Brochure Co.{{end}}</title>
+<meta name="description" content="{{.Page.Description}}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site.css">
+<script nonce="{{.Nonce}}">
+document.addEventListener("alpine:init", () => {
+  Alpine.data("menu", () => ({ open: false, toggle() { this.open = !this.open } }))
+})
+</script>
+<script type="application/ld+json" nonce="{{.Nonce}}">{"@context":"https://schema.org","@type":"Organization","name":"Brochure Co.","url":"https://brochure.example"}</script>
+{{.Alpine}}
+</head>
+<body>
+<header class="top" x-data="menu" :data-open="open">
+  <a class="brand" href="/">Brochure Co.</a>
+  <button class="menu-toggle" type="button" @click="toggle" :aria-expanded="open">Menu</button>
+  <nav class="menu"><ul>{{range .Pages}}<li><a href="{{.Path}}"{{if eq .Name $.Page.Name}} aria-current="page"{{end}}>{{if eq .Name "home"}}Home{{else}}{{.Title}}{{end}}</a></li>{{end}}</ul></nav>
+</header>
+<main>
+{{template "content" .}}
+</main>
+<footer class="foot"><p>Brochure Co. · <a href="/contact">Get in touch</a></p></footer>
+</body>
+</html>
+{{end}}

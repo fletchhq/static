@@ -2,7 +2,7 @@
 # Runs golangci-lint with the repo's .golangci.yml over the root module with
 # CGO_ENABLED=0. Exits non-zero on any finding.
 #
-#   scripts/lint.sh                  lint the module
+#   scripts/lint.sh                  lint the root module and examples/brochure
 #   scripts/lint.sh -- --fix         pass extra flags to golangci-lint
 #
 # GOLANGCI_LINT names the binary (default: golangci-lint on PATH). Its version
@@ -38,7 +38,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 if [ ${#mods[@]} -eq 0 ]; then
-  mods=(.)
+  mods=(. examples/brochure)
 fi
 
 export CGO_ENABLED=0 GOWORK=off

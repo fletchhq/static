@@ -1,0 +1,19 @@
+:root { color-scheme: light dark; --accent: #a21caf; font-family: system-ui, sans-serif; line-height: 1.5; }
+body { margin: 0; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1rem 1.5rem; border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
+.brand { font-weight: 700; text-decoration: none; color: inherit; }
+.menu ul { display: flex; gap: 1rem; list-style: none; margin: 0; padding: 0; }
+.menu a[aria-current="page"] { color: var(--accent); }
+.menu-toggle { display: none; margin-left: auto; }
+main { max-width: 48rem; margin: 0 auto; padding: 2rem 1.5rem; }
+.button { display: inline-block; padding: 0.5rem 1rem; background: var(--accent); color: #fff; border-radius: 0.4rem; text-decoration: none; }
+.cards { display: grid; gap: 1rem; padding: 0; list-style: none; }
+.contact { display: grid; gap: 0.75rem; max-width: 28rem; }
+.contact label { display: grid; gap: 0.25rem; }
+.foot { padding: 2rem 1.5rem; text-align: center; font-size: 0.9rem; }
+@media (max-width: 40rem) {
+  .menu-toggle { display: inline-block; }
+  .menu { flex-basis: 100%; }
+  .top:not([data-open="true"]) .menu { display: none; }
+  .menu ul { flex-direction: column; }
+}
