@@ -35,8 +35,12 @@ func (*Highlighter) Highlight(lang, code string) (string, bool) {
 	}
 	var b strings.Builder
 	b.Grow(len(code) * 2)
+	toks := it.Tokens()
+	if isShellLexer(l) {
+		toks = shellTokens(toks)
+	}
 	var cur role
-	for t := it(); t != chroma.EOF; t = it() {
+	for _, t := range toks {
 		r := roleOf(t.Type)
 		if strings.TrimSpace(t.Value) == "" {
 			r = cur
@@ -62,7 +66,7 @@ var escaper = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", `"`, "
 
 // Key identifies the output for content's highlight cache: this package's
 // output format and the Chroma version, whose lexers decide the tokens.
-func (*Highlighter) Key() string { return "fletch-highlight/1 chroma/" + chromaVersion }
+func (*Highlighter) Key() string { return "fletch-highlight/2 chroma/" + chromaVersion }
 
 var chromaVersion = func() string {
 	if bi, ok := debug.ReadBuildInfo(); ok {

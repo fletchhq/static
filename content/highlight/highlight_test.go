@@ -129,8 +129,62 @@ func TestHighlight(t *testing.T) {
 	if !ok || got != want {
 		t.Errorf("Highlight(go):\n%s\nwant:\n%s", got, want)
 	}
-	if k := h.Key(); !strings.HasPrefix(k, "fletch-highlight/1 chroma/v2.") {
+	if k := h.Key(); !strings.HasPrefix(k, "fletch-highlight/2 chroma/v2.") {
 		t.Errorf("Key() = %q, want the Chroma version in it", k)
+	}
+}
+
+// TestShellRoles follows fletch.page's Shiki output: a command is hl-func,
+// its arguments and flags hl-attr.
+func TestShellRoles(t *testing.T) {
+	cases := map[string]string{
+		"fletch new shop\n": `<span class="hl-func">fletch </span><span class="hl-attr">new shop
+</span>`,
+		"go mod tidy":                       `<span class="hl-func">go </span><span class="hl-attr">mod tidy</span>`,
+		"fletch dev":                        `<span class="hl-func">fletch </span><span class="hl-attr">dev</span>`,
+		"cd shop":                           `<span class="hl-func">cd </span><span class="hl-attr">shop</span>`,
+		"fletch export --target cloudflare": `<span class="hl-func">fletch </span><span class="hl-attr">export --target cloudflare</span>`,
+		"# set up\ngo test ./...": `<span class="hl-comment"># set up
+</span><span class="hl-func">go </span><span class="hl-attr">test ./...</span>`,
+		`echo "hi there" | grep -c hi`: `<span class="hl-func">echo </span><span class="hl-string">&quot;hi there&quot; </span>` +
+			`<span class="hl-punct">| </span><span class="hl-func">grep </span><span class="hl-attr">-c hi</span>`,
+		"cd shop && fletch dev; go version": `<span class="hl-func">cd </span><span class="hl-attr">shop </span><span class="hl-keyword">&amp;&amp; </span>` +
+			`<span class="hl-func">fletch </span><span class="hl-attr">dev</span><span class="hl-punct">; </span><span class="hl-func">go </span><span class="hl-attr">version</span>`,
+		"sudo fletch dns setup # once": `<span class="hl-func">sudo fletch </span><span class="hl-attr">dns setup </span><span class="hl-comment"># once</span>`,
+		`ROUNDS=1 SERVERS="a b" ./run.sh -v`: `ROUNDS<span class="hl-keyword">=</span><span class="hl-attr">1 </span>SERVERS<span class="hl-keyword">=</span>` +
+			`<span class="hl-string">&quot;a b&quot; </span><span class="hl-func">./run.sh </span><span class="hl-attr">-v</span>`,
+		`export KEY="$(openssl rand -hex 32)"`: `<span class="hl-func">export </span>KEY<span class="hl-keyword">=</span><span class="hl-string">&quot;</span>` +
+			`<span class="hl-keyword">$(</span><span class="hl-func">openssl </span><span class="hl-attr">rand -hex 32</span><span class="hl-keyword">)</span><span class="hl-string">&quot;</span>`,
+		"ls \\\n  -la": `<span class="hl-func">ls </span><span class="hl-string">\
+  </span><span class="hl-attr">-la</span>`,
+	}
+	for _, lang := range []string{"sh", "bash", "shell", "zsh"} {
+		for src, want := range cases {
+			if got, ok := highlight.New().Highlight(lang, src); !ok || got != want {
+				t.Errorf("Highlight(%s, %q):\n%s\nwant:\n%s", lang, src, got, want)
+			}
+		}
+	}
+}
+
+// TestShellTokensRebuildSource checks the shell pass keeps every byte of
+// every sh and bash block in the docs.
+func TestShellTokensRebuildSource(t *testing.T) {
+	tags := regexp.MustCompile(`<[^>]+>`)
+	unescape := strings.NewReplacer("&amp;", "&", "&lt;", "<", "&gt;", ">", "&quot;", `"`)
+	n := 0
+	for _, b := range corpusBlocks(t) {
+		if b.lang != "sh" && b.lang != "bash" {
+			continue
+		}
+		n++
+		out, ok := highlight.New().Highlight(b.lang, b.code)
+		if got := unescape.Replace(tags.ReplaceAllString(out, "")); !ok || got != b.code {
+			t.Errorf("highlighted text differs from the source:\n%q\nwant:\n%q", got, b.code)
+		}
+	}
+	if n < 20 {
+		t.Errorf("found %d shell blocks in the docs, want at least 20", n)
 	}
 }
 
