@@ -1,5 +1,5 @@
 // Command brochure is a five-page marketing site exported to static files
-// with github.com/fletchhq/static: no Node, no npm, CGO_ENABLED=0.
+// with fletch.page/static: no Node, no npm, CGO_ENABLED=0.
 //
 //	go run . export          # writes dist/ for Cloudflare
 //	go run . preview         # serves dist/ with Cloudflare's rules
@@ -13,10 +13,10 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/fletchhq/fletch"
-	"github.com/fletchhq/fletch/router"
-	"github.com/fletchhq/fletch/router/secure"
-	"github.com/fletchhq/static"
+	"fletch.page"
+	"fletch.page/router"
+	"fletch.page/router/secure"
+	"fletch.page/static"
 )
 
 //go:embed templates

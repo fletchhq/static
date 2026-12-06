@@ -15,8 +15,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/fletchhq/fletch/router"
-	"github.com/fletchhq/static/search"
+	"fletch.page/router"
+	"fletch.page/static/search"
 )
 
 // App is what the exporter renders. *fletch.App satisfies it, and so does any

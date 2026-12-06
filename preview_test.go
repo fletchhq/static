@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/static"
+	"fletch.page/static"
 )
 
 type previewCase struct {

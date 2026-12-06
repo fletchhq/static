@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch/crest"
-	"github.com/fletchhq/static/content"
+	"fletch.page/crest"
+	"fletch.page/static/content"
 )
 
 type calloutProps struct {

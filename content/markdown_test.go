@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/fletchhq/static/content"
+	"fletch.page/static/content"
 )
 
 func TestCalloutsMatchCalloutsMJS(t *testing.T) {

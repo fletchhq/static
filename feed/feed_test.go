@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/fletch/router"
-	"github.com/fletchhq/static"
-	"github.com/fletchhq/static/feed"
-	"github.com/fletchhq/static/statictest"
+	"fletch.page/router"
+	"fletch.page/static"
+	"fletch.page/static/feed"
+	"fletch.page/static/statictest"
 )
 
 const nasty = `<b>"Tom" & 'Jerry'</b>`

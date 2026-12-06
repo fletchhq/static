@@ -6,7 +6,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/fletchhq/fletch/ax"
+	"fletch.page/ax"
 )
 
 // Diagnostic codes. Each is documented in docs/static.md.

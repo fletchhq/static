@@ -16,10 +16,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/fletch/cli"
-	"github.com/fletchhq/fletch/router/secure"
-	"github.com/fletchhq/static"
-	"github.com/fletchhq/static/statictest"
+	"fletch.page/cli"
+	"fletch.page/router/secure"
+	"fletch.page/static"
+	"fletch.page/static/statictest"
 )
 
 func exportErr(t *testing.T, a static.App, opts ...static.Option) error {

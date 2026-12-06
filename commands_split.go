@@ -15,8 +15,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/ax"
-	"github.com/fletchhq/fletch/cli"
+	"fletch.page/ax"
+	"fletch.page/cli"
 )
 
 func (s *Site) verifyCommand() cli.Command {

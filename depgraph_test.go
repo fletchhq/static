@@ -11,8 +11,8 @@ import (
 )
 
 const (
-	self       = "github.com/fletchhq/static"
-	fletchRoot = "github.com/fletchhq/fletch"
+	self       = "fletch.page/static"
+	fletchRoot = "fletch.page"
 )
 
 // allowedRoot are the only modules the root module's packages may depend on

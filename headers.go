@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fletchhq/fletch/ax"
+	"fletch.page/ax"
 )
 
 const immutable = "public, max-age=31536000, immutable"

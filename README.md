@@ -5,10 +5,10 @@ Static site export, hybrid prerendering, Markdown collections, feeds, search, OG
 ## Install
 
 ```sh
-go get github.com/fletchhq/static
+go get fletch.page/static
 ```
 
-Adding `github.com/fletchhq/static` to a Fletch app's `go.mod` lets `fletch ax sync` and `fletch docs` discover `docs/static.md` and `skills/static/SKILL.md` automatically.
+Adding `fletch.page/static` to a Fletch app's `go.mod` lets `fletch ax sync` and `fletch docs` discover `docs/static.md` and `skills/static/SKILL.md` automatically.
 
 ## Quick start
 
@@ -52,16 +52,16 @@ If you prefer a single self-contained binary, embed a `plain` export with `//go:
 
 | Package | Purpose |
 | --- | --- |
-| `github.com/fletchhq/static` | Static exporter, all 5 host targets, pure-Go preview server, split deploy with a Fletch backend (`Backend`, Live shells, `verify-backend`), hybrid `Prerender`, `FromFS`, and `InvalidateOn` |
-| `github.com/fletchhq/static/content` | Typed Markdown content collections with validated frontmatter, GFM, callouts, code tabs, components, and hot reload (separate module) |
-| `github.com/fletchhq/static/content/highlight` | Opt-in Chroma syntax highlighting with a Crest lexer and Fletch light/dark CSS (`+3.75 MiB` / `+3.32 MiB` stripped; median `118–127 µs` per block; separate module) |
-| `github.com/fletchhq/static/og` | Pure-Go 1200×630 Open Graph card renderer and cached `http.Handler` (separate module) |
-| `github.com/fletchhq/static/feed` | Deterministic RSS, Atom, and JSON Feed HTTP handlers and pure renderers |
-| `github.com/fletchhq/static/search` | Pure-Go static search index and CSP-safe browser client reading `data-pagefind-*` attributes |
-| `github.com/fletchhq/static/seo` | Static SEO checks (`SEO001–SEO007`) for `static.Checks` |
-| `github.com/fletchhq/static/deploy/cloudflare` | Pure-Go, stdlib-only direct uploader for Cloudflare Workers Static Assets |
-| `github.com/fletchhq/static/deploy/netlify` | Pure-Go, stdlib-only direct uploader for Netlify's SHA-1 file-digest Deploy API |
-| `github.com/fletchhq/static/statictest` | Test helpers for static exports and handlers |
+| `fletch.page/static` | Static exporter, all 5 host targets, pure-Go preview server, split deploy with a Fletch backend (`Backend`, Live shells, `verify-backend`), hybrid `Prerender`, `FromFS`, and `InvalidateOn` |
+| `fletch.page/static/content` | Typed Markdown content collections with validated frontmatter, GFM, callouts, code tabs, components, and hot reload (separate module) |
+| `fletch.page/static/content/highlight` | Opt-in Chroma syntax highlighting with a Crest lexer and Fletch light/dark CSS (`+3.75 MiB` / `+3.32 MiB` stripped; median `118–127 µs` per block; separate module) |
+| `fletch.page/static/og` | Pure-Go 1200×630 Open Graph card renderer and cached `http.Handler` (separate module) |
+| `fletch.page/static/feed` | Deterministic RSS, Atom, and JSON Feed HTTP handlers and pure renderers |
+| `fletch.page/static/search` | Pure-Go static search index and CSP-safe browser client reading `data-pagefind-*` attributes |
+| `fletch.page/static/seo` | Static SEO checks (`SEO001–SEO007`) for `static.Checks` |
+| `fletch.page/static/deploy/cloudflare` | Pure-Go, stdlib-only direct uploader for Cloudflare Workers Static Assets |
+| `fletch.page/static/deploy/netlify` | Pure-Go, stdlib-only direct uploader for Netlify's SHA-1 file-digest Deploy API |
+| `fletch.page/static/statictest` | Test helpers for static exports and handlers |
 
 `examples/brochure` is a five-page site with a Formspree form, the Alpine CSP build, and `secure.New`, exported with no Node.
 

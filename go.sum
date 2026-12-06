@@ -1,11 +1,11 @@
+fletch.page/ax v0.5.0 h1:KHChDcryPpSB9uZLsI9iqHCyupD4pkmsLsrjCKuo/h0=
+fletch.page/ax v0.5.0/go.mod h1:gtF4G8Lr2bqKCw8B7GJExcABVkmvlpjPP614Vl5OFvY=
+fletch.page/cli v0.5.0 h1:o6vbDCF3mrpqlpci/PDvTTBBqxpN7/72I2xlUmxdlqk=
+fletch.page/cli v0.5.0/go.mod h1:b6XovCY0hJXx+XngW91iMAfAo+k3qqU5PikWMMGy9LU=
+fletch.page/router v0.5.0 h1:0GyABeds9wEvOVvZoteOD1qIvYMfBXQ0AzPJ7IvukXQ=
+fletch.page/router v0.5.0/go.mod h1:/xSK4yC+4inJSxO1pmzaRhIf0Aj8MG02dy4fqOtoUnk=
 github.com/andybalholm/brotli v1.3.0 h1:IdkhjSe/+34U+fP7FSR2Q6Poj1hnHUa2GoWmzXJd6qY=
 github.com/andybalholm/brotli v1.3.0/go.mod h1:rzTDkvFWvIrjDXZHkuS16NPggd91W3kUSvPlQ1pLaKY=
-github.com/fletchhq/fletch/ax v0.4.0 h1:OoLtYW0aKuo+VJ5CL5Rmwy/OXVt1YfdjkF5j2X/vKp8=
-github.com/fletchhq/fletch/ax v0.4.0/go.mod h1:7xOoUiWJw5RJBciLRo69MDEpCyrS3c+Rea9G1WTGWtQ=
-github.com/fletchhq/fletch/cli v0.4.0 h1:HVOsr9ZVCbnbP1e9L+ecAHcy3VKVVAKqr6O5WEi9vS0=
-github.com/fletchhq/fletch/cli v0.4.0/go.mod h1:oKSdSxPiTIwbD4B9hcK9fGmkFdAfKdbcF9MIAznCIQw=
-github.com/fletchhq/fletch/router v0.4.0 h1:7H2oSDO0jIhpKiu8XXufo+d1NkG8MTuUxkLmTeztViA=
-github.com/fletchhq/fletch/router v0.4.0/go.mod h1:741qhuU2tA9kux8evSVqZT3/FQ4qCga8Ybh68tg8f64=
 github.com/xyproto/randomstring v1.0.5 h1:YtlWPoRdgMu3NZtP45drfy1GKoojuR7hmRcnhZqKjWU=
 github.com/xyproto/randomstring v1.0.5/go.mod h1:rgmS5DeNXLivK7YprL0pY+lTuhNQW3iGxZ18UQApw/E=
 golang.org/x/net v0.63.0 h1:HCoTmNh9EpD1PpK8gBNFY4gcTY4N+KQEO8ylfIKqFJ0=

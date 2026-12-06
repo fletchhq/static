@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fletchhq/fletch/ax"
+	"fletch.page/ax"
 	"golang.org/x/net/html"
 )
 

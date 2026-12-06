@@ -15,11 +15,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/fletch/ax"
-	"github.com/fletchhq/fletch/router"
-	"github.com/fletchhq/fletch/router/secure"
-	"github.com/fletchhq/static"
-	"github.com/fletchhq/static/statictest"
+	"fletch.page/ax"
+	"fletch.page/router"
+	"fletch.page/router/secure"
+	"fletch.page/static"
+	"fletch.page/static/statictest"
 )
 
 var update = flag.Bool("update", false, "rewrite testdata/golden")

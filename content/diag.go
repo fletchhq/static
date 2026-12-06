@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fletchhq/fletch/ax"
+	"fletch.page/ax"
 )
 
 // Diagnostic codes of load errors.

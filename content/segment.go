@@ -4,7 +4,7 @@ import (
 	"context"
 	"io"
 
-	"github.com/fletchhq/fletch/crest"
+	"fletch.page/crest"
 )
 
 // segment is pre-rendered HTML, or a component call with compiled children.

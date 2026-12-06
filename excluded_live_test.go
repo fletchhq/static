@@ -4,9 +4,9 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/fletchhq/fletch/router"
-	"github.com/fletchhq/static"
-	"github.com/fletchhq/static/statictest"
+	"fletch.page/router"
+	"fletch.page/static"
+	"fletch.page/static/statictest"
 )
 
 func TestExcludedLiveRouteIsNotS001(t *testing.T) {

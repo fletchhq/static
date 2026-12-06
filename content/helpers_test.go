@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch/ax"
-	"github.com/fletchhq/static/content"
+	"fletch.page/ax"
+	"fletch.page/static/content"
 )
 
 // writeTree writes files (slash paths to contents) under a new temp dir and

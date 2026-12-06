@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/ax"
+	"fletch.page/ax"
 )
 
 // reloadEvery is how often Get and All look for changed files on disk.

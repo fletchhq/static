@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/fletchhq/static"
+	"fletch.page/static"
 )
 
 func previewOf(t *testing.T, files map[string]string, o static.PreviewOptions) *previewRunner {

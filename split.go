@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fletchhq/fletch/ax"
-	"github.com/fletchhq/fletch/router"
+	"fletch.page/ax"
+	"fletch.page/router"
 	"golang.org/x/net/publicsuffix"
 )
 

@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/fletchhq/fletch/ax"
+	"fletch.page/ax"
 )
 
 // GitHubPages returns the target for GitHub Pages: .nojekyll, 404.html, a

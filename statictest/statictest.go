@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/static"
+	"fletch.page/static"
 )
 
 // Result is one export made by Export.

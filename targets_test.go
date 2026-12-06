@@ -12,10 +12,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch/ax"
-	"github.com/fletchhq/fletch/cli"
-	"github.com/fletchhq/static"
-	"github.com/fletchhq/static/statictest"
+	"fletch.page/ax"
+	"fletch.page/cli"
+	"fletch.page/static"
+	"fletch.page/static/statictest"
 )
 
 // targetSite is a small site with a handler redirect (/old), a configured

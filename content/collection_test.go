@@ -12,7 +12,7 @@ import (
 	"testing/fstest"
 	"time"
 
-	"github.com/fletchhq/static/content"
+	"fletch.page/static/content"
 )
 
 var blog = map[string]string{

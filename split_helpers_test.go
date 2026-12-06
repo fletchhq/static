@@ -8,9 +8,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fletchhq/fletch/router"
-	"github.com/fletchhq/fletch/router/cors"
-	"github.com/fletchhq/fletch/router/secure"
+	"fletch.page/router"
+	"fletch.page/router/cors"
+	"fletch.page/router/secure"
 	"golang.org/x/net/websocket"
 )
 

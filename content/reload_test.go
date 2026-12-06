@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/static/content"
+	"fletch.page/static/content"
 )
 
 func version(n int) string {

@@ -26,7 +26,7 @@ type Highlighter interface {
 }
 
 // Element names a Markdown element for class mapping. The names are the
-// ones github.com/fletchhq/sight/richtext uses, so one class map styles both.
+// ones fletch.page/sight/richtext uses, so one class map styles both.
 type Element string
 
 // The elements WithClasses can style. PreCode is the code element of a code

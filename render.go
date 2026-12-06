@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fletchhq/fletch/router"
+	"fletch.page/router"
 )
 
 // recorder is a buffered ResponseWriter. It implements http.Flusher so a

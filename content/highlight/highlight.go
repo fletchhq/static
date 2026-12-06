@@ -9,9 +9,9 @@ import (
 	"runtime/debug"
 	"strings"
 
+	"fletch.page/static/content"
 	"github.com/alecthomas/chroma/v2"
 	"github.com/alecthomas/chroma/v2/lexers"
-	"github.com/fletchhq/static/content"
 )
 
 var _ content.Highlighter = (*Highlighter)(nil)

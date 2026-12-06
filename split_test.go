@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/fletch/ax"
-	"github.com/fletchhq/static"
-	"github.com/fletchhq/static/statictest"
+	"fletch.page/ax"
+	"fletch.page/static"
+	"fletch.page/static/statictest"
 )
 
 func splitOpts(extra ...static.BackendOption) []static.Option {

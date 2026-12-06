@@ -25,8 +25,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fletchhq/fletch/ax"
-	"github.com/fletchhq/static"
+	"fletch.page/ax"
+	"fletch.page/static"
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
 )

@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fletchhq/fletch/crest"
-	"github.com/fletchhq/fletch/router"
+	"fletch.page/crest"
+	"fletch.page/router"
 )
 
 // ComponentDef is a component Markdown bodies may use, made by Component and

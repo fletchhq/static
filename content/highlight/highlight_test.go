@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
+	"fletch.page/static/content"
+	"fletch.page/static/content/highlight"
 	"github.com/alecthomas/chroma/v2"
 	"github.com/alecthomas/chroma/v2/lexers"
-	"github.com/fletchhq/static/content"
-	"github.com/fletchhq/static/content/highlight"
 )
 
 const corpus = "../testdata/fletchpage/docs"

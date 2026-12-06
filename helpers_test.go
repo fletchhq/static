@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/fletchhq/fletch/router"
-	"github.com/fletchhq/fletch/router/secure"
+	"fletch.page/router"
+	"fletch.page/router/secure"
 )
 
 // testApp is the smallest static.App: a router, optionally behind middleware.

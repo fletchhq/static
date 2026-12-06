@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch/router"
-	"github.com/fletchhq/fletch/router/secure"
-	"github.com/fletchhq/static"
-	"github.com/fletchhq/static/statictest"
+	"fletch.page/router"
+	"fletch.page/router/secure"
+	"fletch.page/static"
+	"fletch.page/static/statictest"
 )
 
 // siteApp is a small marketing site: pages, a parameterized docs route, a

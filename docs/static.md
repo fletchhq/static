@@ -1,23 +1,23 @@
 # Static export
 
-`github.com/fletchhq/static` turns a Fletch app into a static site. Every page of a Fletch app is an `http.Handler`, so the exporter renders the app in process, captures each response, and writes the files plus the host's rule files (`_redirects`, `_headers`, `404.html`). The build path is pure Go with `CGO_ENABLED=0` and no Node or npm.
+`fletch.page/static` turns a Fletch app into a static site. Every page of a Fletch app is an `http.Handler`, so the exporter renders the app in process, captures each response, and writes the files plus the host's rule files (`_redirects`, `_headers`, `404.html`). The build path is pure Go with `CGO_ENABLED=0` and no Node or npm.
 
-When `github.com/fletchhq/static` is in a Fletch app's `go.mod`, `fletch ax sync` and `fletch docs` discover this guide and `skills/static/SKILL.md` automatically.
+When `fletch.page/static` is in a Fletch app's `go.mod`, `fletch ax sync` and `fletch docs` discover this guide and `skills/static/SKILL.md` automatically.
 
 ## Packages
 
 | Package | Dependencies | Role |
 | --- | --- | --- |
-| `github.com/fletchhq/static` | stdlib, `golang.org/x/net/html`, `andybalholm/brotli`, `fletch/router`, `fletch/cli`, `fletch/ax` | Planner, renderer, reference crawl, CSP hash pass, checks S001 to S016, all 5 targets (`cloudflare`, `vercel`, `netlify`, `github-pages`, `plain`), five-target preview emulator, `export` and `preview` commands, hybrid `Prerender`, `FromFS`, and `InvalidateOn`. |
-| `github.com/fletchhq/static/feed` | stdlib | Deterministic RSS 2.0, Atom 1.0, and JSON Feed 1.1 HTTP handlers and pure renderers. |
-| `github.com/fletchhq/static/search` | stdlib, `golang.org/x/net/html` | Static full-text search: a JSON index built from the exported pages and a small browser client. Reads Pagefind's `data-pagefind-*` attributes. Used by `static.Search`. |
-| `github.com/fletchhq/static/seo` | the root package | `seo.Preset()`, an SEO check for `static.Checks` (codes SEO001 to SEO007). |
-| `github.com/fletchhq/static/deploy/cloudflare` | stdlib | Pure-Go direct uploader for Cloudflare Workers Static Assets (zero Node). |
-| `github.com/fletchhq/static/deploy/netlify` | stdlib | Pure-Go direct uploader for Netlify's SHA-1 file-digest Deploy API (zero Node). |
-| `github.com/fletchhq/static/og` | `golang.org/x/image` | Pure-Go 1200x630 Open Graph card renderer and an `http.Handler` with a disk cache. Its own module; neither the root nor `content` imports it. |
-| `github.com/fletchhq/static/statictest` | the root package | Export inside a test and assert on files, headers, redirects and diagnostics. |
-| `github.com/fletchhq/static/content` | `yuin/goldmark` v1.8.7, `gopkg.in/yaml.v3`, `pelletier/go-toml/v2`, `fletch/crest`, `fletch/router`, `fletch/ax` | Typed Markdown collections: frontmatter, validation, GFM, callouts, code tabs, components, links, hot reload. Its own module; never imports the root package. |
-| `github.com/fletchhq/static/content/highlight` | `alecthomas/chroma/v2`, `content` | `content.Highlighter` on Chroma, the Crest lexer, and the Fletch light/dark stylesheet. Its own module, so a binary that never highlights carries no Chroma. |
+| `fletch.page/static` | stdlib, `golang.org/x/net/html`, `andybalholm/brotli`, `fletch/router`, `fletch/cli`, `fletch/ax` | Planner, renderer, reference crawl, CSP hash pass, checks S001 to S016, all 5 targets (`cloudflare`, `vercel`, `netlify`, `github-pages`, `plain`), five-target preview emulator, `export` and `preview` commands, hybrid `Prerender`, `FromFS`, and `InvalidateOn`. |
+| `fletch.page/static/feed` | stdlib | Deterministic RSS 2.0, Atom 1.0, and JSON Feed 1.1 HTTP handlers and pure renderers. |
+| `fletch.page/static/search` | stdlib, `golang.org/x/net/html` | Static full-text search: a JSON index built from the exported pages and a small browser client. Reads Pagefind's `data-pagefind-*` attributes. Used by `static.Search`. |
+| `fletch.page/static/seo` | the root package | `seo.Preset()`, an SEO check for `static.Checks` (codes SEO001 to SEO007). |
+| `fletch.page/static/deploy/cloudflare` | stdlib | Pure-Go direct uploader for Cloudflare Workers Static Assets (zero Node). |
+| `fletch.page/static/deploy/netlify` | stdlib | Pure-Go direct uploader for Netlify's SHA-1 file-digest Deploy API (zero Node). |
+| `fletch.page/static/og` | `golang.org/x/image` | Pure-Go 1200x630 Open Graph card renderer and an `http.Handler` with a disk cache. Its own module; neither the root nor `content` imports it. |
+| `fletch.page/static/statictest` | the root package | Export inside a test and assert on files, headers, redirects and diagnostics. |
+| `fletch.page/static/content` | `yuin/goldmark` v1.8.7, `gopkg.in/yaml.v3`, `pelletier/go-toml/v2`, `fletch/crest`, `fletch/router`, `fletch/ax` | Typed Markdown collections: frontmatter, validation, GFM, callouts, code tabs, components, links, hot reload. Its own module; never imports the root package. |
+| `fletch.page/static/content/highlight` | `alecthomas/chroma/v2`, `content` | `content.Highlighter` on Chroma, the Crest lexer, and the Fletch light/dark stylesheet. Its own module, so a binary that never highlights carries no Chroma. |
 
 The root package does not import the root `fletch` module. It takes any value with `Handler() http.Handler` and `Router() *router.Router`, which `*fletch.App` has.
 
@@ -223,7 +223,7 @@ Each result is `<li class="fletch-search-result"><a>title</a><p class="fletch-se
 
 ## OG cards
 
-`github.com/fletchhq/static/og` draws 1200x630 PNG cards from a node tree: `Box` (solid or `LinearGradient` fill, border, radius, padding, fixed size), `Row` and `Column` (gap, `Align`, `Justify`, `Spacer`), `Layer` (stacked), `Text` (TTF/OTF from `og.ParseFont(bytes)`, kerning, `Balance`, `MaxLines` with an ellipsis, `MinSize` fitting), `Grid`, `Badge` and `FitTitle`. Shaping is kerning only, which suits Latin text.
+`fletch.page/static/og` draws 1200x630 PNG cards from a node tree: `Box` (solid or `LinearGradient` fill, border, radius, padding, fixed size), `Row` and `Column` (gap, `Align`, `Justify`, `Spacer`), `Layer` (stacked), `Text` (TTF/OTF from `og.ParseFont(bytes)`, kerning, `Balance`, `MaxLines` with an ellipsis, `MinSize` fitting), `Grid`, `Badge` and `FitTitle`. Shaping is kerning only, which suits Latin text.
 
 `og.Handler(fn)` serves `fn`'s card as `image/png` with an ETag and caches the PNG in `.fletch/cache/static/og/` by a hash of the card's content (`og.CacheDir` changes it). A static export names files after URLs, so give card routes a `.png` path:
 
@@ -428,7 +428,7 @@ pre.Refresh(ctx)
 
 ## Feeds
 
-`github.com/fletchhq/static/feed` generates RSS 2.0, Atom 1.0, and JSON Feed 1.1 documents with deterministic output and no internal clock reads.
+`fletch.page/static/feed` generates RSS 2.0, Atom 1.0, and JSON Feed 1.1 documents with deterministic output and no internal clock reads.
 
 Write a `feed.Builder` (`func(ctx context.Context) (feed.Feed, error)`) using `Feed`, `Item`, and `Author`, then register the format handlers (`feed.RSS`, `feed.Atom`, `feed.JSON`). Routes with feed extensions (`/blog/feed.xml`, `/blog/atom.xml`, `/blog/feed.json`) are auto-discovered during static export. Call `feed.RenderRSS`, `feed.RenderAtom`, and `feed.RenderJSON` to render outside HTTP handlers.
 
@@ -436,8 +436,8 @@ Write a `feed.Builder` (`func(ctx context.Context) (feed.Feed, error)`) using `F
 
 Both direct deployers are pure Go, stdlib-only, and require zero Node tooling or host CLIs. Each exposes `Deploy(ctx, dir, Options)` and `DeployFS(ctx, fsys, Options)` returning `(*Result, error)`.
 
-- **`github.com/fletchhq/static/deploy/cloudflare`**: Uploads an exported directory to the Cloudflare Workers Static Assets direct-upload API (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`), returning `Result{ID, URL, FilesUploaded, FilesSkipped}`. Pages Direct Upload is not supported because it requires BLAKE3 hashing.
-- **`github.com/fletchhq/static/deploy/netlify`**: Uploads via Netlify's SHA-1 file-digest Deploy API (`NETLIFY_SITE_ID`, `NETLIFY_AUTH_TOKEN`), skipping files already stored on Netlify and returning `Result{ID, URL, DeployURL, FilesUploaded, FilesSkipped}`.
+- **`fletch.page/static/deploy/cloudflare`**: Uploads an exported directory to the Cloudflare Workers Static Assets direct-upload API (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`), returning `Result{ID, URL, FilesUploaded, FilesSkipped}`. Pages Direct Upload is not supported because it requires BLAKE3 hashing.
+- **`fletch.page/static/deploy/netlify`**: Uploads via Netlify's SHA-1 file-digest Deploy API (`NETLIFY_SITE_ID`, `NETLIFY_AUTH_TOKEN`), skipping files already stored on Netlify and returning `Result{ID, URL, DeployURL, FilesUploaded, FilesSkipped}`.
 
 ## Split deploy
 

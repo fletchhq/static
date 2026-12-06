@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fletchhq/fletch/ax"
-	"github.com/fletchhq/fletch/router"
+	"fletch.page/ax"
+	"fletch.page/router"
 	"github.com/pelletier/go-toml/v2"
 	"gopkg.in/yaml.v3"
 )

@@ -17,9 +17,9 @@ import (
 	"testing"
 	"time"
 
+	"fletch.page/router/secure"
+	"fletch.page/static"
 	"github.com/andybalholm/brotli"
-	"github.com/fletchhq/fletch/router/secure"
-	"github.com/fletchhq/static"
 )
 
 var padding = strings.Repeat("<p>Prerendered pages compress well because layouts repeat.</p>", 40)

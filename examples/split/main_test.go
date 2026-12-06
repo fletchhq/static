@@ -22,13 +22,13 @@ import (
 	"testing"
 	"time"
 
+	"fletch.page"
+	"fletch.page/ax"
+	"fletch.page/cli"
+	"fletch.page/crest/slot"
+	"fletch.page/live"
+	"fletch.page/static"
 	"github.com/coder/websocket"
-	"github.com/fletchhq/fletch"
-	"github.com/fletchhq/fletch/ax"
-	"github.com/fletchhq/fletch/cli"
-	"github.com/fletchhq/fletch/crest/slot"
-	"github.com/fletchhq/fletch/live"
-	"github.com/fletchhq/static"
 )
 
 const buildID = "split-test-build"

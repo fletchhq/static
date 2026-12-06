@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/fletchhq/static/content"
+	"fletch.page/static/content"
 )
 
 // DocMeta mirrors the docs schema of fletch-website's content.config.ts at

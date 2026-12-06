@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/ax"
+	"fletch.page/ax"
 )
 
 const probePath = "/__fletch_static_404__"

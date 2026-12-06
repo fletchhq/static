@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/static/content"
+	"fletch.page/static/content"
 )
 
 // TestF11BadgeOutsideEnum reproduces RFC finding F11: fletch.page's

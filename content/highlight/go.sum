@@ -1,3 +1,9 @@
+fletch.page/ax v0.5.0 h1:KHChDcryPpSB9uZLsI9iqHCyupD4pkmsLsrjCKuo/h0=
+fletch.page/ax v0.5.0/go.mod h1:gtF4G8Lr2bqKCw8B7GJExcABVkmvlpjPP614Vl5OFvY=
+fletch.page/crest v0.5.0 h1:4ELtdVVgGq8OvLVwS3ty5wnNF2Rw6GwLjfGFmwz1B+4=
+fletch.page/crest v0.5.0/go.mod h1:Am2rt9FlsgosdpJCpXFvDLjAqFHzTRHlMmiqV9unwuQ=
+fletch.page/router v0.5.0 h1:0GyABeds9wEvOVvZoteOD1qIvYMfBXQ0AzPJ7IvukXQ=
+fletch.page/router v0.5.0/go.mod h1:/xSK4yC+4inJSxO1pmzaRhIf0Aj8MG02dy4fqOtoUnk=
 github.com/alecthomas/assert/v2 v2.11.0 h1:2Q9r3ki8+JYXvGsDyBXwH3LcJ+WK5D0gc5E8vS6K3D0=
 github.com/alecthomas/assert/v2 v2.11.0/go.mod h1:Bze95FyfUr7x34QZrjL+XP+0qgp/zg8yS+TtBj1WA3k=
 github.com/alecthomas/chroma/v2 v2.27.0 h1:FodwmyOBgJULFYmDqibcp9pvfDLWdtPRh9v/r5BXYZs=
@@ -6,12 +12,6 @@ github.com/alecthomas/repr v0.5.2 h1:SU73FTI9D1P5UNtvseffFSGmdNci/O6RsqzeXJtP0Qs
 github.com/alecthomas/repr v0.5.2/go.mod h1:Fr0507jx4eOXV7AlPV6AVZLYrLIuIeSOWtW57eE/O/4=
 github.com/dlclark/regexp2/v2 v2.2.1 h1:mf4KkFUj0gJuarK8P+LgiS+Lit7m9N1yAwEfPbee7R0=
 github.com/dlclark/regexp2/v2 v2.2.1/go.mod h1:avUrQvPaLz2DrFNHJF0taWAFFX2C1GMSSoeiqFjcBmU=
-github.com/fletchhq/fletch/ax v0.4.0 h1:OoLtYW0aKuo+VJ5CL5Rmwy/OXVt1YfdjkF5j2X/vKp8=
-github.com/fletchhq/fletch/ax v0.4.0/go.mod h1:7xOoUiWJw5RJBciLRo69MDEpCyrS3c+Rea9G1WTGWtQ=
-github.com/fletchhq/fletch/crest v0.4.0 h1:CXGWy/9JfIja/hN3asAThqgBEImZGMP6H6tf1Qb5UM0=
-github.com/fletchhq/fletch/crest v0.4.0/go.mod h1:HU12tbHfDDDYVx41u6nx4WA0bgVhR8CSxsU6yxn6j/c=
-github.com/fletchhq/fletch/router v0.4.0 h1:7H2oSDO0jIhpKiu8XXufo+d1NkG8MTuUxkLmTeztViA=
-github.com/fletchhq/fletch/router v0.4.0/go.mod h1:741qhuU2tA9kux8evSVqZT3/FQ4qCga8Ybh68tg8f64=
 github.com/hexops/gotextdiff v1.0.3 h1:gitA9+qJrrTCsiCl7+kh75nPqQt1cx4ZkudSTLoUqJM=
 github.com/hexops/gotextdiff v1.0.3/go.mod h1:pSWU5MAI3yDq+fZBTazCSJysOMbxWL1BSow5/V2vxeg=
 github.com/pelletier/go-toml/v2 v2.4.3 h1:GTRvJQutkOSftxIFD5xw9aepkYNuPWmVJpffdDPYVpY=

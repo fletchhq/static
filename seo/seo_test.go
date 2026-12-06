@@ -13,10 +13,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch/router"
-	"github.com/fletchhq/static"
-	"github.com/fletchhq/static/seo"
-	"github.com/fletchhq/static/statictest"
+	"fletch.page/router"
+	"fletch.page/static"
+	"fletch.page/static/seo"
+	"fletch.page/static/statictest"
 )
 
 type app struct{ r *router.Router }

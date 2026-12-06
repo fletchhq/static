@@ -3,7 +3,7 @@ package main
 import (
 	"context"
 
-	"github.com/fletchhq/fletch/live"
+	"fletch.page/live"
 )
 
 // Counter is the Live page the static site ships as a shell. It joins the

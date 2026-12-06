@@ -1,6 +1,6 @@
 ---
 name: static
-description: Read when working with github.com/fletchhq/static: static exports, split deploys with a Fletch backend (static.Backend, Live shells, verify-backend), target preview, hybrid Prerender/FromFS, content collections, feeds, search, OG cards, direct deployers, or S001–S036 / SEO001–SEO007 / STATIC_* diagnostics.
+description: Read when working with fletch.page/static: static exports, split deploys with a Fletch backend (static.Backend, Live shells, verify-backend), target preview, hybrid Prerender/FromFS, content collections, feeds, search, OG cards, direct deployers, or S001–S036 / SEO001–SEO007 / STATIC_* diagnostics.
 ---
 
 # Fletch Static
@@ -35,7 +35,7 @@ Full reference: `docs/static.md`.
 ## Content, Feeds, Search, SEO, and OG
 - Load Markdown with `content.New[Meta]("docs", content.Auto(fsys, "content/docs"), opts...)` at boot; embed `content.Base` with `yaml:",inline"`. Opt into `content/highlight` only when syntax highlighting is needed (`+3.75 MiB` / `+3.32 MiB` stripped, median `118–127 µs` per block).
 - Register deterministic, clock-free feeds via `feed.RSS(fn)`, `feed.Atom(fn)`, and `feed.JSON(fn)` (`Builder func(ctx context.Context) (Feed, error)` using `Feed`, `Item`, `Author`); routes with feed extensions like `/blog/feed.xml`, `/blog/atom.xml`, and `/blog/feed.json` are auto-discovered. Use `feed.RenderRSS`, `feed.RenderAtom`, and `feed.RenderJSON` for pure rendering.
-- Use `static.Search()`, `static.Checks(seo.Preset())` (`SEO001–SEO007`), `github.com/fletchhq/static/og` (`og.Handler`), and `statictest.Export(t, app, opts...)`.
+- Use `static.Search()`, `static.Checks(seo.Preset())` (`SEO001–SEO007`), `fletch.page/static/og` (`og.Handler`), and `statictest.Export(t, app, opts...)`.
 
 ## Direct Deployers
 - Both `deploy/cloudflare` and `deploy/netlify` are pure Go, stdlib-only, zero-Node packages exposing `Deploy(ctx, dir, Options)` and `DeployFS(ctx, fsys, Options)`.

@@ -11,10 +11,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch/router/secure"
-	"github.com/fletchhq/static"
-	"github.com/fletchhq/static/search"
-	"github.com/fletchhq/static/statictest"
+	"fletch.page/router/secure"
+	"fletch.page/static"
+	"fletch.page/static/search"
+	"fletch.page/static/statictest"
 )
 
 // searchSite is a docs site whose pages load the search client under the

@@ -16,7 +16,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/fletchhq/fletch/crest"
+	"fletch.page/crest"
 )
 
 // Base holds the common fields. Embed it in a meta struct, tagged

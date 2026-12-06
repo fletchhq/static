@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/cli"
+	"fletch.page/cli"
 )
 
 // LastExportFile is where the export command keeps a copy of its Report,

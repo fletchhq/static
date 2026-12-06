@@ -7,7 +7,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/fletchhq/static/search"
+	"fletch.page/static/search"
 )
 
 const (

@@ -1,4 +1,4 @@
-module github.com/fletchhq/static/og
+module fletch.page/static/og
 
 go 1.27
 

@@ -12,7 +12,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/fletchhq/static"
+	"fletch.page/static"
 )
 
 func plainExport(t *testing.T) string {
