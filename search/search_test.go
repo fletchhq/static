@@ -147,6 +147,40 @@ func TestPrefixMatching(t *testing.T) {
 	}
 }
 
+// canonicalCorpus mirrors fletch.page's docs: "quiver" and "nock" appear on
+// most pages (low IDF), the canonical pages use them heavily and in the title,
+// and other pages carry rare compounds such as quiverpg and nockrepo.
+func canonicalCorpus() []Page {
+	filler := strings.Repeat("The framework wires modules, handlers and views together. ", 40)
+	pages := []Page{
+		page("/docs/data/quiver", "<main data-pagefind-body><h1>Quiver: Jobs &amp; Schedules</h1><p>"+
+			strings.Repeat("Quiver runs background jobs. ", 150)+filler+filler+"quivertest quiverobserver</p></main>"),
+		page("/docs/data/nock", "<main data-pagefind-body><h1>Nock Database Toolkit</h1><p>"+
+			strings.Repeat("Nock builds typed queries. ", 125)+filler+filler+"</p></main>"),
+		page("/docs/ecosystem/sight", "<main data-pagefind-body><h1>Sight</h1><p>"+
+			strings.Repeat("quiversight ", 14)+strings.Repeat("nockrepo ", 4)+"nockstate nockstate quiver quiver nock nock "+filler+"</p></main>"),
+		page("/docs/tooling/multi-node", "<main data-pagefind-body><h1>Multi-node</h1><p>"+
+			"quiverpg quiverpg quiversqs quiversqs nockpg nockpg nockpg nockpg quiver nock "+filler+"</p></main>"),
+		page("/docs/tooling/observability", "<main data-pagefind-body><h1>Observability</h1><p>"+
+			"quiverobserver quiverobserver nockpg quiver nock "+filler+"</p></main>"),
+	}
+	for i := range 18 {
+		pages = append(pages, page("/docs/misc/p"+itoa(i), "<main data-pagefind-body><h1>Topic "+itoa(i)+"</h1><p>"+
+			"See quiver and nock. "+filler+"</p></main>"))
+	}
+	return pages
+}
+
+func TestCanonicalPageBeatsRarePrefixVariants(t *testing.T) {
+	ix := Build(canonicalCorpus())
+	for q, want := range map[string]string{"quiver": "/docs/data/quiver", "nock": "/docs/data/nock", "quiv": "/docs/data/quiver"} {
+		rs := ix.Search(q, 3)
+		if len(rs) == 0 || rs[0].URL != want {
+			t.Errorf("Search(%q) top = %v, want %s first", q, urls(rs), want)
+		}
+	}
+}
+
 func TestEveryWordMustMatch(t *testing.T) {
 	ix := Build([]Page{page("/a", "<p>crest templates</p>"), page("/b", "<p>crest only</p>")})
 	if got := urls(ix.Search("Crest TEMPLATES", 0)); !slices.Equal(got, []string{"/a"}) {

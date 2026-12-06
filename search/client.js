@@ -1,8 +1,7 @@
 // Fletch static search client. Mirrors search/index.go: change both together.
-// window.fletchSearch.search(query, limit) resolves to results
+// fletchSearch.search(query, limit) resolves to results
 // {url, title, meta, score, excerpt (escaped HTML with <mark>), parts}.
-// Markup with data-fletch-search (an <input> plus a [data-fletch-search-results]
-// list inside it) is wired up automatically.
+// [data-fletch-search] (an <input> + [data-fletch-search-results]) auto-binds.
 (function () {
   "use strict";
   var K1 = 1.2, B = 0.75, PREFIX = 0.5, MIN_PREFIX = 2, WORDS = 30, LEAD = 5;
@@ -93,21 +92,32 @@
 
   function rank(ix, maps, q, limit) {
     var n = ix.d.length, scores = {}, hits = {}, out = [], d;
+    function idf(ps) { var df = ps.length / 2; return Math.log(1 + (n - df + 0.5) / (df + 0.5)); }
+    function bf(s, t) { return tokens(s).reduce(function (f, w) { return Math.max(f, factor(w, t)); }, 0); }
     q.forEach(function (t) {
-      var best = {};
+      var best = {}, m = [], cap = Infinity, ex = 0;
       maps.forEach(function (terms) {
         Object.keys(terms).forEach(function (term) {
-          var f = factor(term, t);
+          var f = factor(term, t), v;
           if (!f) return;
-          var ps = terms[term], df = ps.length / 2, idf = Math.log(1 + (n - df + 0.5) / (df + 0.5));
-          for (var i = 0; i < ps.length; i += 2) {
-            var w = ps[i + 1], norm = K1 * (1 - B + B * ix.d[ps[i]].l / ix.a);
-            var s = f * idf * w * (K1 + 1) / (w + norm);
-            if (!(best[ps[i]] >= s)) best[ps[i]] = s;
-          }
+          m.push([f, terms[term], v = idf(terms[term])]);
+          cap = Math.min(cap, v);
+          if (f === 1) ex = v;
         });
       });
-      for (d in best) { scores[d] = (scores[d] || 0) + best[d]; hits[d] = (hits[d] || 0) + 1; }
+      if (ex) cap = ex;
+      m.forEach(function (x) {
+        var ps = x[1], w0 = x[0] * Math.min(x[2], cap);
+        for (var i = 0; i < ps.length; i += 2) {
+          var w = ps[i + 1], s = w0 * w * (K1 + 1) / (w + K1 * (1 - B + B * ix.d[ps[i]].l / ix.a));
+          if (!(best[ps[i]] >= s)) best[ps[i]] = s;
+        }
+      });
+      for (d in best) {
+        var u = ix.d[d].u.replace(/\/+$/, ""), boost = bf(ix.d[d].t, t) + bf(u.slice(u.lastIndexOf("/") + 1), t);
+        scores[d] = (scores[d] || 0) + (best[d] + boost * cap * (K1 + 1));
+        hits[d] = (hits[d] || 0) + 1;
+      }
     });
     for (d in scores) {
       if (hits[d] === q.length) out.push({ id: +d, url: ix.d[d].u, title: ix.d[d].t, meta: ix.d[d].m || {}, score: scores[d] });

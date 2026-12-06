@@ -143,27 +143,45 @@ func (ix *Index) Search(query string, limit int) []Result {
 		return nil
 	}
 	n := float64(len(ix.docs))
+	idf := func(ps []posting) float64 {
+		df := float64(len(ps))
+		return math.Log(1 + (n-df+0.5)/(df+0.5))
+	}
 	scores := map[int]float64{}
 	hits := map[int]int{}
 	for _, t := range q {
+		// A rare compound (quiverpg) must not outrank the word itself
+		// (quiver), so no matched term counts as rarer than the exact term,
+		// or than the commonest prefix match when there is none.
+		capIDF := math.Inf(1)
+		if ps, ok := ix.terms[t]; ok {
+			capIDF = idf(ps)
+		} else {
+			for term, ps := range ix.terms {
+				if matchFactor(term, t) > 0 {
+					capIDF = min(capIDF, idf(ps))
+				}
+			}
+		}
 		best := map[int]float64{}
 		for term, ps := range ix.terms {
 			f := matchFactor(term, t)
 			if f == 0 {
 				continue
 			}
-			df := float64(len(ps))
-			idf := math.Log(1 + (n-df+0.5)/(df+0.5))
+			w0 := f * min(idf(ps), capIDF)
 			for _, p := range ps {
 				w := float64(p.weight)
 				norm := k1 * (1 - b + b*float64(ix.docs[p.doc].length)/ix.avgdl)
-				if s := f * idf * w * (k1 + 1) / (w + norm); s > best[p.doc] {
+				if s := w0 * w * (k1 + 1) / (w + norm); s > best[p.doc] {
 					best[p.doc] = s
 				}
 			}
 		}
 		for d, s := range best {
-			scores[d] += s
+			dc := ix.docs[d]
+			boost := bestFactor(tokenize(dc.title), t) + bestFactor(tokenize(slug(dc.url)), t)
+			scores[d] += s + boost*capIDF*(k1+1)
 			hits[d]++
 		}
 	}
@@ -199,6 +217,20 @@ func matchFactor(term, q string) float64 {
 		return prefixFactor
 	}
 	return 0
+}
+
+func bestFactor(words []string, q string) float64 {
+	f := 0.0
+	for _, w := range words {
+		f = max(f, matchFactor(w, q))
+	}
+	return f
+}
+
+// slug returns the last segment of a URL path.
+func slug(u string) string {
+	u = strings.TrimRight(u, "/")
+	return u[strings.LastIndexByte(u, '/')+1:]
 }
 
 // excerpt picks the window of excerptWords words with the most distinct

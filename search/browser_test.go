@@ -92,7 +92,39 @@ func TestClientMatchesGoRanking(t *testing.T) {
 		page("/", "<main data-pagefind-body><h1>Fletch</h1><p>An all-Go framework: router, Crest, Quiver.</p></main>"),
 	}
 	queries := []string{"rout", "crest templates", "über", "jobs retr", "nothing-matches-this"}
+	for prefix, out := range clientParity(t, bin, pages, queries) {
+		if out.UI.Items == 0 || out.UI.Marks == 0 || out.UI.First != "/docs/router" {
+			t.Errorf("%s: search UI rendered %+v, want results with <mark> and /docs/router first", prefix, out.UI)
+		}
+		if slices.ContainsFunc(out.Results[0], func(r struct{ URL, Title, Excerpt string }) bool { return r.URL == "" }) {
+			t.Errorf("%s: a result has no URL", prefix)
+		}
+	}
+}
 
+// TestClientRanksCanonicalPageFirst checks the browser client also keeps a
+// page's own name above rare prefix compounds found on other pages.
+func TestClientRanksCanonicalPageFirst(t *testing.T) {
+	bin := chrome()
+	if bin == "" {
+		t.Skip("no Chrome found; set FLETCH_CHROME to run the browser test")
+	}
+	queries := []string{"quiver", "nock", "quiv"}
+	want := []string{"/docs/data/quiver", "/docs/data/nock", "/docs/data/quiver"}
+	for prefix, out := range clientParity(t, bin, canonicalCorpus(), queries) {
+		for i, q := range queries {
+			if len(out.Results[i]) == 0 || out.Results[i][0].URL != want[i] {
+				t.Errorf("%s %q: browser top result %v, want %s", prefix, q, out.Results[i], want[i])
+			}
+		}
+	}
+}
+
+// clientParity serves pages as a single-file and a sharded index, runs
+// queries through client.js in Chrome, and checks each result list matches
+// Index.Search. It returns the browser output per index layout.
+func clientParity(t *testing.T, bin string, pages []Page, queries []string) map[string]browserOut {
+	t.Helper()
 	single := Build(pages)
 	sharded := Build(pages, ShardSize(200))
 	mux := http.NewServeMux()
@@ -127,36 +159,31 @@ func TestClientMatchesGoRanking(t *testing.T) {
 	srv := httptest.NewServer(mux)
 	defer srv.Close()
 
+	outs := map[string]browserOut{}
 	for _, prefix := range []string{"/single/", "/sharded/"} {
-		t.Run(strings.Trim(prefix, "/"), func(t *testing.T) {
-			out := runChrome(t, bin, srv.URL+prefix)
-			if len(out.Violations) > 0 || out.Error != "" {
-				t.Fatalf("CSP violations %v, error %q", out.Violations, out.Error)
+		out := runChrome(t, bin, srv.URL+prefix)
+		if len(out.Violations) > 0 || out.Error != "" {
+			t.Fatalf("%s: CSP violations %v, error %q", prefix, out.Violations, out.Error)
+		}
+		if len(out.Results) != len(queries) {
+			t.Fatalf("%s: got %d result lists", prefix, len(out.Results))
+		}
+		for i, q := range queries {
+			want := single.Search(q, 5)
+			got := out.Results[i]
+			if len(got) != len(want) {
+				t.Errorf("%s %q: browser %d results, Go %d", prefix, q, len(got), len(want))
+				continue
 			}
-			if out.UI.Items == 0 || out.UI.Marks == 0 || out.UI.First != "/docs/router" {
-				t.Errorf("search UI rendered %+v, want results with <mark> and /docs/router first", out.UI)
-			}
-			if len(out.Results) != len(queries) {
-				t.Fatalf("got %d result lists", len(out.Results))
-			}
-			for i, q := range queries {
-				want := single.Search(q, 5)
-				got := out.Results[i]
-				if len(got) != len(want) {
-					t.Errorf("%q: browser %d results, Go %d", q, len(got), len(want))
-					continue
-				}
-				for j := range want {
-					if got[j].URL != want[j].URL || got[j].Title != want[j].Title || got[j].Excerpt != want[j].Excerpt {
-						t.Errorf("%q #%d:\nbrowser %+v\nGo      %s %q %q", q, j, got[j], want[j].URL, want[j].Title, want[j].Excerpt)
-					}
+			for j := range want {
+				if got[j].URL != want[j].URL || got[j].Title != want[j].Title || got[j].Excerpt != want[j].Excerpt {
+					t.Errorf("%s %q #%d:\nbrowser %+v\nGo      %s %q %q", prefix, q, j, got[j], want[j].URL, want[j].Title, want[j].Excerpt)
 				}
 			}
-			if slices.ContainsFunc(out.Results[0], func(r struct{ URL, Title, Excerpt string }) bool { return r.URL == "" }) {
-				t.Error("a result has no URL")
-			}
-		})
+		}
+		outs[prefix] = out
 	}
+	return outs
 }
 
 func runChrome(t *testing.T, bin, url string) browserOut {
