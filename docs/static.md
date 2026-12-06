@@ -8,9 +8,12 @@ When `github.com/fletchhq/static` is in a Fletch app's `go.mod`, `fletch ax sync
 
 | Package | Dependencies | Role |
 | --- | --- | --- |
-| `github.com/fletchhq/static` | stdlib, `golang.org/x/net/html`, `fletch/router`, `fletch/cli`, `fletch/ax` | Planner, renderer, reference crawl, CSP hash pass, checks S001 to S016, `cloudflare`, `vercel`, `netlify`, `github-pages` and `plain` targets, a preview server that emulates each, `export` and `preview` commands. |
+| `github.com/fletchhq/static` | stdlib, `golang.org/x/net/html`, `andybalholm/brotli`, `fletch/router`, `fletch/cli`, `fletch/ax` | Planner, renderer, reference crawl, CSP hash pass, checks S001 to S016, all 5 targets (`cloudflare`, `vercel`, `netlify`, `github-pages`, `plain`), five-target preview emulator, `export` and `preview` commands, hybrid `Prerender`, `FromFS`, and `InvalidateOn`. |
+| `github.com/fletchhq/static/feed` | stdlib | Deterministic RSS 2.0, Atom 1.0, and JSON Feed 1.1 HTTP handlers and pure renderers. |
 | `github.com/fletchhq/static/search` | stdlib, `golang.org/x/net/html` | Static full-text search: a JSON index built from the exported pages and a small browser client. Reads Pagefind's `data-pagefind-*` attributes. Used by `static.Search`. |
 | `github.com/fletchhq/static/seo` | the root package | `seo.Preset()`, an SEO check for `static.Checks` (codes SEO001 to SEO007). |
+| `github.com/fletchhq/static/deploy/cloudflare` | stdlib | Pure-Go direct uploader for Cloudflare Workers Static Assets (zero Node). |
+| `github.com/fletchhq/static/deploy/netlify` | stdlib | Pure-Go direct uploader for Netlify's SHA-1 file-digest Deploy API (zero Node). |
 | `github.com/fletchhq/static/og` | `golang.org/x/image` | Pure-Go 1200x630 Open Graph card renderer and an `http.Handler` with a disk cache. Its own module; neither the root nor `content` imports it. |
 | `github.com/fletchhq/static/statictest` | the root package | Export inside a test and assert on files, headers, redirects and diagnostics. |
 | `github.com/fletchhq/static/content` | `yuin/goldmark` v1.8.7, `gopkg.in/yaml.v3`, `pelletier/go-toml/v2`, `fletch/crest`, `fletch/router`, `fletch/ax` | Typed Markdown collections: frontmatter, validation, GFM, callouts, code tabs, components, links, hot reload. Its own module; never imports the root package. |
@@ -370,7 +373,51 @@ Apple M5 Pro, Go 1.27.4, Chroma v2.27.0, `CGO_ENABLED=0`, the 37 fletch.page doc
 
 Reproduce the per-block numbers with `cd content/highlight && go test -run '^$' -bench HighlightCorpus -benchtime 10x -count 3 -cpu 1`.
 
+## Hybrid prerendering
+
+When an application mixes dynamic routes with high-traffic public pages, `static.Prerender` caches prerendered snapshots directly inside the running Fletch server while keeping dynamic behavior untouched.
+
+```go
+pre := static.Prerender(app,
+	static.Routes("/", "/pricing", "/blog/*"),
+	static.Paths("blog.show", blog.Params("slug")),
+	static.Warm(static.AtBoot),        // AtBoot (default) | Lazy
+	static.Revalidate(10*time.Minute), // optional stale-while-revalidate; 0 = until Invalidate
+)
+app.Use(pre.Middleware())
+app.OnStart(pre.Warm)
+
+// On publish:
+pre.Invalidate("/blog/new-post", "/blog")
+
+// Or rebuild all prerendered snapshots:
+pre.Refresh(ctx)
+```
+
+- **Conditional requests and compression**: Prerendered responses serve strong `ETag` headers with `304 Not Modified` handling and precomputed `br`/`gzip` payloads with `Vary: Accept-Encoding`.
+- **Hashed CSP replacement**: Inside `secure.New`, `Prerender` replaces the per-request nonce CSP header with the snapshot's hashed CSP so cached HTML stays valid across requests.
+- **Request bypasses**: Requests carrying an `Authorization` header or session cookies bypass the cache automatically. Customize bypass rules with `SkipCookies` and `SkipRequest`.
+- **Response guards**: Responses with `Set-Cookie`, `Cache-Control: private`, `Cache-Control: no-store`, or `Vary: Cookie` are never stored in the prerender cache.
+- **Stale-while-revalidate**: `static.Revalidate(d)` refreshes stale entries in the background using single-flight deduplication and reports refresh errors through `WithErrorReporter`. A duration of `0` holds snapshots until `Invalidate` or `Refresh`.
+- **Multi-node invalidation**: Call `static.InvalidateOn(ctx, sub, pre)` to fan out invalidations across nodes (`sub` is structurally compatible with `fletch/pubsub`).
+- **Embedded `plain` exports (`FromFS`)**: Embed a `plain` export (`//go:embed all:dist`) and serve it with `static.FromFS(sub)` for clean URLs, redirects, headers, `404.html`, strong `ETag`/`304`, and `br`/`gzip`.
+
+## Feeds
+
+`github.com/fletchhq/static/feed` generates RSS 2.0, Atom 1.0, and JSON Feed 1.1 documents with deterministic output and no internal clock reads.
+
+Write a `feed.Builder` (`func(ctx context.Context) (feed.Feed, error)`) using `Feed`, `Item`, and `Author`, then register the format handlers (`feed.RSS`, `feed.Atom`, `feed.JSON`). Routes with feed extensions (`/blog/feed.xml`, `/blog/atom.xml`, `/blog/feed.json`) are auto-discovered during static export. Call `feed.RenderRSS`, `feed.RenderAtom`, and `feed.RenderJSON` to render outside HTTP handlers.
+
+## Direct deployers
+
+Both direct deployers are pure Go, stdlib-only, and require zero Node tooling or host CLIs. Each exposes `Deploy(ctx, dir, Options)` and `DeployFS(ctx, fsys, Options)` returning `(*Result, error)`.
+
+- **`github.com/fletchhq/static/deploy/cloudflare`**: Uploads an exported directory to the Cloudflare Workers Static Assets direct-upload API (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`), returning `Result{ID, URL, FilesUploaded, FilesSkipped}`. Pages Direct Upload is not supported because it requires BLAKE3 hashing.
+- **`github.com/fletchhq/static/deploy/netlify`**: Uploads via Netlify's SHA-1 file-digest Deploy API (`NETLIFY_SITE_ID`, `NETLIFY_AUTH_TOKEN`), skipping files already stored on Netlify and returning `Result{ID, URL, DeployURL, FilesUploaded, FilesSkipped}`.
+
 ## Limits
 
 - The crawl does not follow `import` statements inside JavaScript. A pipeline bundle that splits into chunks must list them in `manifest.json`, or link them.
-- Hybrid prerendering is a later milestone.
+- `deploy/cloudflare` targets the Cloudflare Workers Static Assets direct-upload API only (Pages Direct Upload requires BLAKE3).
+- GitHub Pages does not support server-configured response headers or HTTP status redirects; the `github-pages` target falls back to HTML redirect stubs and meta CSP tags, emitting `S014` for unexpressible headers.
+- `static.Prerender` skips requests with `Authorization` headers or session cookies and refuses to cache responses carrying `Set-Cookie`, `private`, `no-store`, or `Vary: Cookie`.

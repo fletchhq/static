@@ -1,6 +1,6 @@
-# static
+# Fletch Static
 
-Static site export for Fletch. A Fletch app already renders every page through an `http.Handler`, so `static` renders the app in process and writes the pages, assets and host rule files a static host needs. The build path is pure Go (`CGO_ENABLED=0`) with no Node or npm.
+Static site export, hybrid prerendering, Markdown collections, feeds, search, OG images, and direct host deployment for Fletch apps. Pure Go (`CGO_ENABLED=0`), zero Node.
 
 ## Install
 
@@ -8,54 +8,66 @@ Static site export for Fletch. A Fletch app already renders every page through a
 go get github.com/fletchhq/static
 ```
 
-In a Fletch app, adding `github.com/fletchhq/static` to `go.mod` lets `fletch ax sync` and `fletch docs` discover `docs/static.md` and `skills/static/SKILL.md` automatically.
+Adding `github.com/fletchhq/static` to a Fletch app's `go.mod` lets `fletch ax sync` and `fletch docs` discover `docs/static.md` and `skills/static/SKILL.md` automatically.
 
 ## Quick start
 
-```go
-app := fletch.New(fletch.WithAlpine())
-app.Use(secure.New(secure.Default()))
-// ... routes ...
-
-site := static.New(app,
-	static.URL("https://example.com"),
-	static.Paths("blog.show", func(ctx context.Context) ([]static.Params, error) {
-		return []static.Params{{"slug": "hello"}}, nil
-	}),
-	static.Redirect("/old", "/new", http.StatusMovedPermanently),
-)
-app.Command(site.Commands()...)
-```
+Scaffold a static marketing or documentation site with the Fletch CLI:
 
 ```sh
-./app export            # writes dist/ with _redirects, _headers and 404.html for Cloudflare
-./app preview           # serves dist/ with Cloudflare's redirect, header and 404 rules
-./app export --target vercel|netlify|github-pages   # other hosts, each with its own preview emulator
-./app export --json     # the full report, diagnostics included
+fletch new mysite --site
+cd mysite
+fletch dev
 ```
 
-## What it does
+`fletch new --site` sets up a Crest layout, a `content/` directory, `bootstrap/static.go`, and built-in `export` and `preview` commands without database or Nock boilerplate. During development, `fletch dev` watches `content/**` and triggers a browser `reload` event without recompiling Go. The Dev Dashboard **Static** panel reads `.fletch/static/last-export.json` to display your latest export summary alongside `S001–S016` and SEO diagnostics.
 
-- Exports every public, parameterless `GET` route, plus the values given to `static.Paths`, and crawls the output for anything else it links to (assets, `/_fletch/alpine/*`, pages served by mounts).
-- Turns per-request CSP nonces into SHA-256 hashes, so a strict CSP survives the move to static files.
-- Fails fast on pages that need a server: Live routes, cookies, CSRF forms, broken links and fragments, inline handlers under CSP, and more (S001 to S016).
-- Writes `sitemap.xml` and `robots.txt` when the app does not serve them, and copies `public/` and the asset pipeline output.
-- Writes atomically: a failed export leaves the previous `dist/` in place, and two exports of the same build are byte-identical.
+When you are ready to build or inspect the static output:
+
+```sh
+# Run code generation, build assets, compile, and export
+fletch export
+
+# Export and start the pure-Go target-emulating preview server
+fletch export --serve
+```
+
+## Host targets
+
+`static` ships five output targets and a pure-Go `preview` server that emulates all five locally:
+
+- `cloudflare` (default)
+- `vercel` (Build Output API v3 by default; pass `--vercel-json` for `vercel.json` output)
+- `netlify`
+- `github-pages` (alias `gh-pages`; supports `--base`, `--cname`, and `--write-workflow`, with HTML redirect stubs and meta CSP)
+- `plain` (static files plus `static-manifest.json`)
+
+## Hybrid prerendering and embedded exports
+
+You do not have to export an entire application to get static speed on hot routes. `static.Prerender` caches rendered snapshots inside a live Fletch app with strong `ETag`/`304`, precomputed `br`/`gzip`, hashed CSP replacement, single-flight stale-while-revalidate, and on-demand invalidation (`Invalidate`, `Refresh`, and multi-node fan-out via `static.InvalidateOn`).
+
+If you prefer a single self-contained binary, embed a `plain` export with `//go:embed all:dist` and serve it with `static.FromFS`. It reads `static-manifest.json` for clean URLs, redirects, custom headers, `404.html`, strong `ETag`/`304`, and `br`/`gzip`.
 
 ## Packages
 
 | Package | Purpose |
 | --- | --- |
-| `github.com/fletchhq/static` | Exporter, CSP hash pass, checks, `cloudflare`, `vercel`, `netlify`, `github-pages` and `plain` targets, a preview server that emulates each, `export` and `preview` commands. |
-| `github.com/fletchhq/static/statictest` | Export inside a test and assert on files, headers, redirects and diagnostics. |
-| `github.com/fletchhq/static/content` | Typed Markdown collections with validated frontmatter, GFM, callouts, code tabs, components in Markdown and hot reload. A separate module. |
-| `github.com/fletchhq/static/content/highlight` | Chroma highlighting with a Crest lexer and the Fletch light/dark stylesheet. A separate module. |
+| `github.com/fletchhq/static` | Static exporter, all 5 host targets, pure-Go preview server, hybrid `Prerender`, `FromFS`, and `InvalidateOn` |
+| `github.com/fletchhq/static/content` | Typed Markdown content collections with validated frontmatter, GFM, callouts, code tabs, components, and hot reload (separate module) |
+| `github.com/fletchhq/static/content/highlight` | Opt-in Chroma syntax highlighting with a Crest lexer and Fletch light/dark CSS (`+3.75 MiB` / `+3.32 MiB` stripped; median `118–127 µs` per block; separate module) |
+| `github.com/fletchhq/static/og` | Pure-Go 1200×630 Open Graph card renderer and cached `http.Handler` (separate module) |
+| `github.com/fletchhq/static/feed` | Deterministic RSS, Atom, and JSON Feed HTTP handlers and pure renderers |
+| `github.com/fletchhq/static/search` | Pure-Go static search index and CSP-safe browser client reading `data-pagefind-*` attributes |
+| `github.com/fletchhq/static/seo` | Static SEO checks (`SEO001–SEO007`) for `static.Checks` |
+| `github.com/fletchhq/static/deploy/cloudflare` | Pure-Go, stdlib-only direct uploader for Cloudflare Workers Static Assets |
+| `github.com/fletchhq/static/deploy/netlify` | Pure-Go, stdlib-only direct uploader for Netlify's SHA-1 file-digest Deploy API |
+| `github.com/fletchhq/static/statictest` | Test helpers for static exports and handlers |
 
-`examples/brochure` is a five-page site with a Formspree form, the Alpine CSP build and `secure.New`, exported with no Node.
+`examples/brochure` is a five-page site with a Formspree form, the Alpine CSP build, and `secure.New`, exported with no Node.
 
 ## Documentation
 
-See [docs/static.md](docs/static.md).
+See [`docs/static.md`](docs/static.md) for the full guide, target details, hybrid prerendering options, direct deployers, and `S001–S016` / `SEO001–SEO007` diagnostic reference.
 
 ## License
 

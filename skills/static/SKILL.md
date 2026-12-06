@@ -1,54 +1,39 @@
 ---
 name: static
-description: "Read when exporting a Fletch or router app to static files, deploying it to Cloudflare or a plain file host, previewing an export, loading Markdown content collections, adding site search or OG images, or fixing an S001-S016, SEO001-SEO007 or STATIC_* diagnostic."
+description: Read when working with github.com/fletchhq/static: static export (cloudflare, vercel, netlify, github-pages, plain), preview server, hybrid Prerender/FromFS, Markdown collections, RSS/Atom/JSON feeds, static search, OG images, Cloudflare/Netlify direct deployers, or S001–S016, SEO001–SEO007, and STATIC_* diagnostics.
 ---
 
-# Static export
+# Fletch Static
 
 Full reference: `docs/static.md`.
 
-## Wiring
+## CLI and Dev Workflow
+- Scaffold static marketing or docs sites with `fletch new <name> --site` (wires `content/`, Crest layout, `bootstrap/static.go`, `export`/`preview` commands, no DB/nock).
+- Use `fletch dev` during authoring: it watches `content/**` and sends a browser `reload` event without rebuilding Go.
+- Run `fletch export [args...]` to run gen, assets, compile, and `<bin> export [args...]`; add `--serve` to start the pure-Go target-emulating preview server.
+- Check the Dev Dashboard **Static** panel (reads `.fletch/static/last-export.json`) for export summaries and `S001–S016`/SEO diagnostics.
 
-- `static.New(app, opts...)` takes any value with `Handler()` and `Router()`; `*fletch.App` works. Register the commands with `app.Command(site.Commands()...)`, then run `./app export` and `./app preview`.
-- Set the site URL with `static.URL(...)`, `--url`, or `APP_URL`. Without one there is no sitemap and absolute URLs use `http://localhost`.
-- Parameterless public `GET` routes export on their own. Give routes with parameters their values with `static.Paths("route.name", fn)`; a `func(context.Context) ([]map[string]string, error)` is accepted as is.
-- A route whose input runs a real `Authorize` is private and never exported. Embed `router.Public` in the input of public typed pages.
-- Text and JSON routes export only with a file extension in the path (`/llms.txt`, `/feed.xml`).
-- Use `static.Page(path)` for URLs served by a mount, `static.Exclude("/admin/*")` to leave paths out, and `static.NotFound(path)` when a catch-all route would answer the 404 probe.
+## Targets and Preview
+- Supported targets: `cloudflare` (default), `vercel` (Build Output API v3 default; `--vercel-json` option), `netlify`, `github-pages` (alias `gh-pages`), and `plain` (files + `static-manifest.json`).
+- On `github-pages`, use `--base`, `--cname`, and `--write-workflow`; expect HTML redirect stubs, meta CSP, and `S014` for rules GitHub Pages cannot enforce as HTTP headers.
+- Verify output locally with the pure-Go `preview` server, which emulates all 5 targets.
 
-## In handlers
+## Hybrid Prerendering and Embedded Exports
+- Wrap live Fletch routes with `static.Prerender(app, opts...)`, configuring `static.Routes(...)`, `static.Paths(routeName, params)`, `static.Warm(static.AtBoot|static.Lazy)`, and optional `static.Revalidate(d)` (`0` holds until `Invalidate`).
+- Mount with `app.Use(pre.Middleware())` and `app.OnStart(pre.Warm)`; call `pre.Invalidate(paths...)` on publish or `pre.Refresh(ctx)` for a full rebuild.
+- Built-in cache safety: serves strong `ETag`/`304`, precomputed `br`/`gzip` (`Vary: Accept-Encoding`), and hashed CSP replacing `secure.New` nonces; bypasses on `Authorization`/session cookies (`SkipCookies`, `SkipRequest`); never caches `Set-Cookie`, `private`, `no-store`, or `Vary: Cookie`; runs single-flight SWR with `WithErrorReporter`.
+- Fan out invalidations across nodes with `static.InvalidateOn(ctx, sub, pre)` (structurally compatible with `fletch/pubsub`).
+- Serve an embedded `plain` export (`//go:embed all:dist`) via `static.FromFS(fsys)` with `static-manifest.json` clean URLs/redirects/headers, `404.html`, strong `ETag`/`304`, and `br`/`gzip`.
 
-- Skip side effects with `static.Exporting(ctx)`: cookies (S003), analytics, session writes.
-- Call `static.Describe(ctx, static.Source(file), static.LastMod(t))` on content pages so diagnostics point at the source file and the sitemap has `lastmod`.
-- Never copy `secure.Nonce(ctx)` into page text or data (S013). Keep the nonce on `<script>`/`<style>` tags; the export replaces it with hashes.
-- No `onclick=` or `style=` attributes (S007). Use the Alpine CSP build and classes.
-- Forms post to an outside service (Formspree and the like); a same-origin POST with a CSRF token is S002.
-- Output must not depend on time or randomness; check with `export --verify` (S006).
+## Content, Feeds, Search, SEO, and OG
+- Load Markdown with `content.New[Meta]("docs", content.Auto(fsys, "content/docs"), opts...)` at boot; embed `content.Base` with `yaml:",inline"`. Opt into `content/highlight` only when syntax highlighting is needed (`+3.75 MiB` / `+3.32 MiB` stripped, median `118–127 µs` per block).
+- Register deterministic, clock-free feeds via `feed.RSS(fn)`, `feed.Atom(fn)`, and `feed.JSON(fn)` (`Builder func(ctx context.Context) (Feed, error)` using `Feed`, `Item`, `Author`); routes with feed extensions like `/blog/feed.xml`, `/blog/atom.xml`, and `/blog/feed.json` are auto-discovered. Use `feed.RenderRSS`, `feed.RenderAtom`, and `feed.RenderJSON` for pure rendering.
+- Use `static.Search()`, `static.Checks(seo.Preset())` (`SEO001–SEO007`), `github.com/fletchhq/static/og` (`og.Handler`), and `statictest.Export(t, app, opts...)`.
 
-## Content collections
+## Direct Deployers
+- Both `deploy/cloudflare` and `deploy/netlify` are pure Go, stdlib-only, zero-Node packages exposing `Deploy(ctx, dir, Options)` and `DeployFS(ctx, fsys, Options)`.
+- `deploy/cloudflare` uploads to Cloudflare Workers Static Assets (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`) returning `Result{ID, URL, FilesUploaded, FilesSkipped}`; do not use it for Pages Direct Upload (requires BLAKE3).
+- `deploy/netlify` uploads via Netlify's SHA-1 file-digest Deploy API (`NETLIFY_SITE_ID`, `NETLIFY_AUTH_TOKEN`) returning `Result{ID, URL, DeployURL, FilesUploaded, FilesSkipped}`.
 
-- Load Markdown with `content.New[Meta]("docs", content.Auto(fsys, "content/docs"), opts...)` at boot; a bad file fails boot and export, never a request. Pass `docs.Params("slug")` to `static.Paths`.
-- Embed `content.Base` with `yaml:",inline"`. Frontmatter keys are strict: an unknown key is an error, so add the field to `Meta` instead of ignoring it.
-- A `STATIC_*` diagnostic names `file:line:col`; fix the value there. `STATIC_LINK` means a relative `.md` link names a file that is not loaded (missing, or a draft).
-- Components in Markdown start a line with a capital-letter tag and take quoted string attributes only. Register each with `content.Components(content.Component("Name", fn))`.
-- Highlighting lives in `github.com/fletchhq/static/content/highlight`; serve `highlight.CSS(highlight.Fletch)` as an asset.
-
-## Search, OG cards, SEO
-
-- `static.Search()` writes `/_search/index.json` and `/_search/client.js`. Keep Pagefind markup (`data-pagefind-body`, `-ignore`, `-meta`); load the client with `<script src="/_search/client.js" defer>` and use a `data-fletch-search` box. `--pagefind` runs the real binary only when asked.
-- OG cards come from `github.com/fletchhq/static/og` (its own module): `og.Handler(fn)` on a route whose URLs end in `.png`, listed with `static.Paths`.
-- `static.Checks(seo.Preset())` turns missing head tags, duplicate titles or descriptions, a wrong canonical, a bad `og:image`, sitemap gaps and broken JSON-LD into SEO00X errors; fix the page head, not the check.
-
-## Fixing diagnostics
-
-- Read the `Hint` on each diagnostic first; `--json` prints the full report, and `.fletch/static/last-export.json` keeps the last one.
-- S005 broken link: fix the URL or add the page; for a `#fragment`, add the `id` on the target page.
-- S008 info: the cross-origin script origin was added to `script-src`. List it in `secure.Config` to make it explicit; `static.CSPStrict()` turns it into an error.
-- S011: two routes map to one file, often `/About` and `/about`; rename or exclude one.
-- S012 error: too many redirect or header rules for the host; collapse redirects with a splat (`/old/*`).
-- Use `--allow S00X` only for an error you have checked is harmless.
-
-## Testing
-
-- `statictest.Export(t, app, opts...).OK()` exports into a temp dir and fails on export errors.
-- `res.Get`, `res.Header` and `res.Redirect` answer as the host's preview would; `res.HasDiagnostic(code, path)` asserts a check fired.
+## Diagnostics
+- Inspect `S001–S016`, `SEO001–SEO007`, and `STATIC_*` diagnostics in CLI output, `.fletch/static/last-export.json`, or the Dev Dashboard Static panel; consult `docs/static.md` for full rules.
