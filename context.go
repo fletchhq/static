@@ -10,7 +10,6 @@ import (
 
 type exportKey struct{}
 
-// renderState travels in the context of each request the exporter makes.
 type renderState struct {
 	base   string
 	drafts bool

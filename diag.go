@@ -97,7 +97,6 @@ func (ds *diagnostics) appendAll(list []Diagnostic) {
 	ds.list = append(ds.list, list...)
 }
 
-// sorted returns the diagnostics in a stable order with allow applied.
 func (ds *diagnostics) sorted(allow []string) []Diagnostic {
 	ds.mu.Lock()
 	out := slices.Clone(ds.list)

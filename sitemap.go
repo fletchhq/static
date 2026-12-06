@@ -120,8 +120,6 @@ func urlset(urls []sitemapURL) []byte {
 	return b.Bytes()
 }
 
-// sitemapFiles builds /sitemap.xml, or a sitemap index plus numbered parts
-// above sitemapLimit URLs.
 func (e *exporter) sitemapFiles() []File {
 	urls := e.sitemapURLs()
 	mk := func(name string, data []byte) File {

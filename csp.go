@@ -78,7 +78,6 @@ func nonceOf(p policy) string {
 
 func (d *directive) hasValue(v string) bool { return d != nil && slices.Contains(d.values, v) }
 
-// allows reports whether d already permits scripts from origin.
 func (d *directive) allows(origin string) bool {
 	if d == nil {
 		return true
@@ -100,7 +99,6 @@ func cspHash(b []byte) string {
 	return "'sha256-" + base64.StdEncoding.EncodeToString(sum[:]) + "'"
 }
 
-// cspPage is one page after the nonce-to-hash pass.
 type cspPage struct {
 	body       []byte
 	headerName string

@@ -13,7 +13,6 @@ import (
 	"github.com/fletchhq/fletch/router"
 )
 
-// route is one GET route of the app's table, compiled for matching.
 type route struct {
 	info router.Route
 	pat  *pattern
@@ -46,7 +45,6 @@ type planItem struct {
 	source string
 }
 
-// reservedPrefixes are framework paths that are never auto-discovered.
 var reservedPrefixes = []string{"/_fletch/", "/assets/"}
 
 func reserved(p string) bool {
@@ -61,8 +59,6 @@ func reserved(p string) bool {
 	return false
 }
 
-// loadRoutes compiles the GET routes and mounts of the app that the export
-// can reach: host-agnostic ones and those of the --host group.
 func (e *exporter) loadRoutes() error {
 	for _, info := range e.app.Router().RouteTable() {
 		if info.Host != "" && info.Host != e.host {
@@ -154,8 +150,6 @@ func (e *exporter) excluded(p string) bool {
 	return false
 }
 
-// plan lists every path to render: auto-discovered routes, expanded Paths,
-// and explicit Pages, minus Excludes.
 func (e *exporter) plan(ctx context.Context) ([]planItem, error) {
 	var items []planItem
 	seen := map[string]bool{}
@@ -254,8 +248,6 @@ func (e *exporter) buildPath(r *route, params Params) (string, error) {
 	return url.PathUnescape(escaped)
 }
 
-// checkExplicit reports S001 and S016 for a path the configuration asked for
-// by name, and whether it can be exported.
 func (e *exporter) checkExplicit(r *route, p string) bool {
 	if r == nil {
 		return true

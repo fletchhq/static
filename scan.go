@@ -20,8 +20,6 @@ type rawAttr struct {
 
 func isSpace(c byte) bool { return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' }
 
-// rawAttrs parses the attributes of a raw start tag such as
-// `<script nonce="x" src=/a.js>`.
 func rawAttrs(raw []byte) []rawAttr {
 	i := 1
 	for i < len(raw) && !isSpace(raw[i]) && raw[i] != '>' && raw[i] != '/' {
@@ -91,7 +89,6 @@ func tagName(raw []byte) string {
 	return strings.ToLower(string(raw[1:i]))
 }
 
-// urlAttrs are the attributes whose value is one URL.
 var urlAttrs = map[string]bool{"href": true, "src": true, "poster": true}
 
 var (
@@ -122,7 +119,6 @@ func srcsetRefs(v string) []string {
 	return out
 }
 
-// htmlFacts is what one pass over a page finds.
 type htmlFacts struct {
 	refs      []string
 	ids       map[string]bool

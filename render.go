@@ -55,7 +55,6 @@ func (r *recorder) Write(b []byte) (int, error) {
 
 func (r *recorder) Flush() {}
 
-// response is one captured render.
 type response struct {
 	status int
 	header http.Header
@@ -64,7 +63,6 @@ type response struct {
 	err    error
 }
 
-// fetch renders the decoded URL path p through the app's handler.
 func (e *exporter) fetch(ctx context.Context, p, accept string) response {
 	ctx, cancel := context.WithTimeout(ctx, e.timeout)
 	defer cancel()
@@ -125,7 +123,6 @@ func (e *exporter) fetch(ctx context.Context, p, accept string) response {
 	return res
 }
 
-// renderAll fetches every path with up to e.workers renders at once.
 func (e *exporter) renderAll(ctx context.Context, paths []string, accept func(string) string) map[string]response {
 	out := make(map[string]response, len(paths))
 	var mu sync.Mutex
@@ -181,8 +178,6 @@ func isRedirect(status int) bool {
 	return false
 }
 
-// redirectFrom turns a 3xx response into a rule, with a same-origin Location
-// made root-relative.
 func (e *exporter) redirectFrom(p string, res response) (RedirectRule, bool) {
 	loc := res.header.Get("Location")
 	if !isRedirect(res.status) || loc == "" {

@@ -14,7 +14,6 @@ import (
 	"strings"
 )
 
-// sortedKeys returns the keys of m in order.
 func sortedKeys[V any](m map[string]V) []string {
 	keys := make([]string, 0, len(m))
 	for k := range m {
@@ -74,8 +73,6 @@ func (e *exporter) collectAssets() error {
 // hostFileNames are public/ files a target merges with its generated rules.
 var hostFileNames = map[string]bool{"_redirects": true, "_headers": true}
 
-// collectPublic copies public/ verbatim, except the asset build directory,
-// hidden files and .DS_Store.
 func (e *exporter) collectPublic() error {
 	dir := e.cfg.publicDir
 	if st, err := os.Stat(dir); err != nil || !st.IsDir() {

@@ -117,8 +117,6 @@ func hoist(rs *ruleSet, srcs map[string][]Header) {
 	}
 }
 
-// headerRules turns the captured response headers and CSP policies into
-// header rules, choosing global, per-path or meta CSP delivery.
 func (e *exporter) headerRules(b *Built) []HeaderRule {
 	lim := e.target.Limits()
 	srcs := map[string][]Header{}
@@ -343,8 +341,6 @@ func parseRedirectLines(b []byte) [][]string {
 
 func dynamicRule(from string) bool { return strings.Contains(from, "*") || strings.Contains(from, ":") }
 
-// checkLimits enforces the target's rule budgets and reports conflicts with
-// the public/ host files (S012).
 func (e *exporter) checkLimits(b *Built) {
 	lim := e.target.Limits()
 	limit := func(msg string) {

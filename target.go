@@ -228,7 +228,6 @@ func cfRedirectLines(s *Built) []string {
 	return lines
 }
 
-// altSlash returns the other trailing-slash form of a page path.
 func altSlash(p string) (string, bool) {
 	if p == "/" || strings.Contains(p, "*") || strings.Contains(p, ":") || hasExt(strings.TrimSuffix(p, "/")) {
 		return "", false

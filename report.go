@@ -79,25 +79,16 @@ func (e *exporter) report(b *Built, out string, tm timings) *Report {
 	if r.Diagnostics == nil {
 		r.Diagnostics = []Diagnostic{}
 	}
+	sources := make(map[string]string, len(e.pages))
+	for _, pg := range e.pages {
+		sources[pg.file] = pg.source
+	}
 	for _, f := range b.Files {
 		sum := sha256.Sum256(f.Data)
 		r.Files = append(r.Files, FileReport{Path: f.Path, Kind: f.Kind, Bytes: len(f.Data), SHA256: hex.EncodeToString(sum[:])})
 		if f.Kind == "page" {
-			src := ""
-			if pg := e.pages[pageKey(e, f)]; pg != nil {
-				src = pg.source
-			}
-			r.Pages = append(r.Pages, PageReport{URL: f.URL, File: f.Path, Route: f.Route, Source: src})
+			r.Pages = append(r.Pages, PageReport{URL: f.URL, File: f.Path, Route: f.Route, Source: sources[f.Path]})
 		}
 	}
 	return r
-}
-
-func pageKey(e *exporter, f File) string {
-	for k, pg := range e.pages {
-		if pg.file == f.Path {
-			return k
-		}
-	}
-	return ""
 }

@@ -7,7 +7,6 @@ import (
 	"golang.org/x/net/html"
 )
 
-// baseAttrs are rewritten by the base path pass.
 var baseAttrs = map[string]bool{"href": true, "src": true, "poster": true, "action": true, "formaction": true, "srcset": true, "style": true}
 
 func withBase(base, u string) string {

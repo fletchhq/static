@@ -93,7 +93,6 @@ func (p *pattern) hasParams() bool {
 	return false
 }
 
-// match reports whether the decoded URL path matches p.
 func (p *pattern) match(path string) bool {
 	m := p.re.FindStringSubmatch(path)
 	if m == nil {
@@ -112,8 +111,6 @@ func (p *pattern) match(path string) bool {
 	return true
 }
 
-// build fills p's parameters from params, as router.URL does for a named
-// route.
 func (p *pattern) build(params Params) (string, error) {
 	var b strings.Builder
 	used := 0

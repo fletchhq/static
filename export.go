@@ -23,7 +23,6 @@ import (
 
 const probePath = "/__fletch_static_404__"
 
-// page is one exported response from the app.
 type page struct {
 	url    string
 	route  *route
@@ -63,6 +62,7 @@ type exporter struct {
 	notFound  *page
 	redirects []RedirectRule
 	extra     []File // assets and public files
+	extraSet  map[string]bool
 	hostFiles map[string][]byte
 	links     []link
 	csp       string
@@ -204,6 +204,10 @@ func (e *exporter) build(ctx context.Context) (*Built, timings, error) {
 	if err := e.collectPublic(); err != nil {
 		return nil, tm, err
 	}
+	e.extraSet = make(map[string]bool, len(e.extra))
+	for _, f := range e.extra {
+		e.extraSet[f.Path] = true
+	}
 	e.crawl(ctx)
 	e.checkFragments()
 	tm.render = since(t1)
@@ -213,7 +217,6 @@ func (e *exporter) build(ctx context.Context) (*Built, timings, error) {
 	return b, tm, nil
 }
 
-// accept classifies one response: a file, a redirect, or S004.
 func (e *exporter) accept(p string, r *route, source string, res response) {
 	label := r.label()
 	if res.err != nil {
@@ -331,7 +334,6 @@ func (e *exporter) pageURL(p string, html bool) *url.URL {
 	return &u
 }
 
-// scan finds a page's references, IDs and static-safety problems.
 func (e *exporter) scan(pg *page) {
 	from := pg.url
 	var refs []string
@@ -375,7 +377,6 @@ func (e *exporter) addLink(base *url.URL, from, ref string) {
 	e.links = append(e.links, link{from: from, target: p, frag: frag})
 }
 
-// xmlRefs finds absolute same-origin URLs in XML, such as feed entries.
 func (e *exporter) xmlRefs(b []byte) []string {
 	var out []string
 	prefix := []byte(e.site.String() + "/")
@@ -511,10 +512,8 @@ func (e *exporter) resolves(p string) bool {
 		return true
 	}
 	t := strings.TrimPrefix(strings.TrimSuffix(p, "/"), "/")
-	for _, f := range e.extra {
-		if f.Path == t || f.Path == t+".html" || f.Path == path.Join(t, "index.html") {
-			return true
-		}
+	if e.extraSet[t] || e.extraSet[t+".html"] || e.extraSet[path.Join(t, "index.html")] {
+		return true
 	}
 	for _, r := range e.allRedirects() {
 		if r.From == p {
@@ -551,7 +550,6 @@ func (e *exporter) checkFragments() {
 	}
 }
 
-// postProcess applies the base rewrite and the CSP pass to every HTML page.
 func (e *exporter) postProcess() {
 	for _, pg := range e.htmlPages() {
 		body := pg.body
@@ -599,7 +597,6 @@ func (e *exporter) htmlPages() []*page {
 	return out
 }
 
-// outputFile maps a URL path to its file under the slash policy.
 func outputFile(p string, html bool, slash SlashPolicy) string {
 	if p == "/" {
 		return "index.html"
@@ -616,8 +613,6 @@ func outputFile(p string, html bool, slash SlashPolicy) string {
 
 func (e *exporter) canonicalURL(p string) string { return e.pageURL(p, true).Path }
 
-// assemble lays out the files, checks collisions, and builds the header,
-// redirect and generated files.
 func (e *exporter) assemble() *Built {
 	b := &Built{URL: e.site.String(), Base: e.base, Slash: e.cfg.slash, HostFiles: e.hostFiles}
 	for _, k := range sortedKeys(e.pages) {
@@ -736,7 +731,6 @@ func randHex() string {
 	return hex.EncodeToString(b)
 }
 
-// compare reports S006 for every file that differs between two builds.
 func (e *exporter) compare(a, b *Built) {
 	other := map[string][]byte{}
 	for _, f := range b.Files {
