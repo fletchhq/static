@@ -26,9 +26,14 @@ var allowedRoot = []string{
 	"github.com/andybalholm/brotli",
 }
 
-// forbiddenRoot must never reach the root module: the fletch meta-module and
-// the heavy dependencies that belong to the content and og modules.
-var forbiddenRoot = []string{fletchRoot, "github.com/alecthomas/chroma", "golang.org/x/image", "github.com/yuin/goldmark"}
+// forbiddenRoot must never reach the root module: the fletch meta-module,
+// the content modules, and the heavy dependencies that belong to them and og.
+var forbiddenRoot = []string{fletchRoot, "github.com/alecthomas/chroma", "golang.org/x/image", "github.com/yuin/goldmark",
+	self + "/content"}
+
+// forbiddenContent must never reach the content module, so a collection that
+// does not highlight carries no Chroma and no image code.
+var forbiddenContent = []string{self + "/content/highlight", "github.com/alecthomas/chroma", "golang.org/x/image"}
 
 func goOut(t *testing.T, dir string, args ...string) string {
 	t.Helper()
@@ -99,6 +104,16 @@ func TestContentNeverImportsRoot(t *testing.T) {
 		for _, r := range deps(t, mod, "./...") {
 			if r[0] == self || under(r[0], self+"/statictest") {
 				t.Errorf("%s depends on %s", mod, r[0])
+			}
+		}
+	}
+}
+
+func TestContentModuleDependencies(t *testing.T) {
+	for _, r := range deps(t, "content", "./...") {
+		for _, f := range forbiddenContent {
+			if under(r[0], f) {
+				t.Errorf("content depends on %s", r[0])
 			}
 		}
 	}

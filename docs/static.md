@@ -10,6 +10,8 @@ When `github.com/fletchhq/static` is in a Fletch app's `go.mod`, `fletch ax sync
 | --- | --- | --- |
 | `github.com/fletchhq/static` | stdlib, `golang.org/x/net/html`, `fletch/router`, `fletch/cli`, `fletch/ax` | Planner, renderer, reference crawl, CSP hash pass, checks S001 to S016, `cloudflare` and `plain` targets, preview server, `export` and `preview` commands. |
 | `github.com/fletchhq/static/statictest` | the root package | Export inside a test and assert on files, headers, redirects and diagnostics. |
+| `github.com/fletchhq/static/content` | `yuin/goldmark` v1.8.7, `gopkg.in/yaml.v3`, `pelletier/go-toml/v2`, `fletch/crest`, `fletch/router`, `fletch/ax` | Typed Markdown collections: frontmatter, validation, GFM, callouts, code tabs, components, links, hot reload. Its own module; never imports the root package. |
+| `github.com/fletchhq/static/content/highlight` | `alecthomas/chroma/v2`, `content` | `content.Highlighter` on Chroma, the Crest lexer, and the Fletch light/dark stylesheet. Its own module, so a binary that never highlights carries no Chroma. |
 
 The root package does not import the root `fletch` module. It takes any value with `Handler() http.Handler` and `Router() *router.Router`, which `*fletch.App` has.
 
@@ -162,6 +164,123 @@ func TestSiteExports(t *testing.T) {
 ```
 
 `Get`, `Header` and `Redirect` go through the target's preview, so they show what the host will serve. `Diagnostics(code)` and `HasDiagnostic(code, path)` read the report; `Err` holds an export failure for tests that expect one.
+
+## Content collections
+
+`content.Collection[T]` loads a directory of Markdown files into typed entries. Frontmatter decodes into `T`; the body compiles once, at load, into pre-rendered HTML plus component calls, so `Entry.Body()` only copies bytes and runs components.
+
+```go
+//go:embed content
+var contentFS embed.FS
+
+type DocMeta struct {
+	content.Base `yaml:",inline"`
+	Badge        string `yaml:"badge" validate:"omitempty,oneof=crest live nock quiver pubsub ax"`
+}
+
+docs, err := content.New[DocMeta]("docs", content.Auto(contentFS, "content/docs"),
+	content.WithHighlighter(highlight.New()),
+	content.WithLinkResolver(func(from, rel string) (string, error) {
+		id, frag, _ := content.LinkTarget(from, rel)
+		if frag != "" {
+			frag = "#" + frag
+		}
+		return "/docs/" + id + frag, nil
+	}),
+	content.WithCacheDir(".fletch/cache/static"),
+	content.GitDates(),
+)
+
+site := static.New(app, static.Paths("docs.show", docs.Params("slug")))
+```
+
+| API | Meaning |
+| --- | --- |
+| `Embed(fsys, dir)`, `Dir(dir)`, `Auto(fsys, dir)` | Sources. `Auto` reads the disk when `FLETCH_DEV=1` and `dir` exists, else the embed. |
+| `Entry[T]` | `ID` (path without extension), `Slug`, `File`, `Meta`, `Raw`, `Headings`, `Words`, `Updated`, `Body()`, `TOC(min, max)`, `ReadingTime(wpm)`, `Text()`. |
+| `Get`, `All`, `Where`, `Taxonomy(field)` | `All` sorts by `Weight`, then `Date` newest first, then `ID`. `Taxonomy` groups by a string or `[]string` field. |
+| `Params(key)` | One `{key: Slug}` per entry; assignable to `static.PathsFunc`. |
+| `Redirects()` | The `aliases` of each entry, for `static.Redirect`. |
+| `Paginate(es, per)` | `PageOf` with `Number`, `Total`, `Items`, `Prev`, `Next`. |
+| `LastError()` | The last failed reload; nil after a good one. |
+
+Options: `Check(fn)` runs after every load and reload and fails it like a bad file. `GitDates()` runs one `git log --name-only --format=%cs` over the directory; without git, dates stay zero. `IncludeDrafts(on)` (default on when `FLETCH_DEV=1`). `WithHighlighter(h)`. `WithClasses(map[content.Element]string)` uses the element names of `sight/richtext` (`h1`, `p`, `a`, `pre>code`, `ul.task`, ...); output is classless without it. `WithLinkResolver(fn)`. `Components(...)`. `Untrusted()` renders raw HTML as an omitted-HTML comment. `WithCacheDir(dir)` caches highlighted code per file hash and renderer config.
+
+`content.Base` holds `title` (required), `description`, `date`, `updated`, `draft`, `slug`, `tags`, `weight` and `aliases`. Embed it with `yaml:",inline"`, or use your own fields.
+
+### Frontmatter and validation
+
+`---` is YAML (`yaml.v3`, unknown keys rejected) and `+++` is TOML (`go-toml/v2`, unknown keys rejected). `validate:` tags use the rules of `router.ValidateStruct` (`required`, `omitempty`, `min`, `max`, `oneof`), and a `Validate() error` method on `T` runs after them. A load collects every problem in every file and returns a `*content.LoadError` whose `Diagnostics` point at the value:
+
+```
+content/docs/ecosystem/sight.md:8:8: STATIC_FRONTMATTER badge: "v0.3.0" must be one of crest, live, nock, quiver, pubsub, ax
+```
+
+| Code | Detects |
+| --- | --- |
+| `STATIC_FRONTMATTER` | Syntax, an unknown key, a wrong type, a failed rule or `Validate`, an unclosed block |
+| `STATIC_LINK` | A relative `.md` link to an entry that is not loaded (a missing file or an unpublished draft), or a resolver error |
+| `STATIC_COMPONENT` | An unknown component or attribute, a failed rule, a non-string value, an unclosed or stray tag, a component not at the start of a line |
+| `STATIC_COLLECTION` | A duplicate ID or slug, or a failed `Check` |
+| `STATIC_MARKDOWN` | A file that cannot be read or rendered |
+
+### Markdown
+
+goldmark v1.8.7 with GFM tables (alignment as `align=`, never `style=`, so hashed CSP holds), strikethrough, task lists, linkify, footnotes and definition lists. The typographer is off.
+
+- **Heading IDs** follow `github-slugger` (Astro), with `-1`, `-2` for repeats. `TestHeadingIDParity` checks all 616 headings of the 37 fletch.page docs against Astro's build.
+- **Callouts:** `> [!TIP]`, `[!NOTE]`, `[!WARNING]`, `[!DIAGNOSTIC]` and `[!KIND: Custom label]` render as `<aside class="callout callout-<kind>"><div class="callout-label">Label</div>`, the markup of fletch.page's `callouts.mjs`.
+- **Code tabs:** consecutive fenced blocks with `tab="Go"` in the info string render inside `<div class="code-tabs" data-tabs="Go|Crest">`, as `code-tabs.mjs` does.
+- **Code blocks** render as `<pre data-language="go"><code class="language-go">`.
+- **Links:** `[x](../data/nock.md#schema)` resolves through `WithLinkResolver`. `LinkTarget(from, rel)` gives the target ID and fragment.
+
+### Components in Markdown
+
+A tag that starts a line with a capital letter is a component. Attributes are quoted strings only. Children are Markdown, compiled and passed as a `crest.Component`. Lowercase HTML stays raw HTML. Tags inside fenced code are text.
+
+```markdown
+<Callout kind="warning" title="Heads up">
+Migrations run **inside** a transaction on Postgres.
+</Callout>
+
+<YouTube id="dQw4w9WgXcQ" />
+```
+
+```go
+type CalloutProps struct {
+	Kind  string `attr:"kind" validate:"oneof=tip note warning"`
+	Title string `attr:"title"`
+}
+
+content.Components(
+	content.Component("Callout", func(p CalloutProps, children crest.Component) crest.Component {
+		return components.Callout{Kind: p.Kind, Title: p.Title, Body: children}
+	}),
+)
+```
+
+### Hot reload
+
+With `Dir`, or `Auto` in dev, `Get` and `All` stat the directory at most every 250 ms. Changed files are recompiled, unchanged ones reused, and the new snapshot is swapped in atomically, so a request never sees a half-loaded collection. A bad edit keeps the last good snapshot and sets `LastError()`; the same bad files are not recompiled until they change again. `fletch dev` sends `reload` for edits under `content/` without a Go rebuild.
+
+### Highlighting
+
+`highlight.New()` lexes with Chroma and writes one class per palette role: `hl-comment`, `hl-keyword`, `hl-tag`, `hl-attr`, `hl-string`, `hl-func`, `hl-type`, `hl-punct`. Plain text and whitespace get no span. `highlight.CSS(highlight.Fletch)` writes the stylesheet from the nine roles of fletch.page's `shiki-themes.mjs` as `light-dark()` pairs, with `:root[data-theme="light"|"dark"]` forcing a scheme; serve it as a pipeline asset.
+
+The Crest lexer (alias `crest`, `*.crest`) follows `crest/ast`: `{expr}`, `{if}`/`{else if}`/`{else}`/`{/if}`, `{for ... key ...}`/`{/for}`, `{type T}`, `{receiver r}`, `<f:...>` built-ins, `<slot:...>`, Go components such as `<layouts.App>`, directive attributes (`class:`, `bind:`, `on:`), Alpine attributes (`:class`, `@click`), `{...spread}`, `name?={expr}`, and raw `<script>`/`<style>` bodies lexed as JavaScript and CSS.
+
+### Measured cost (M2, recorded, not gated)
+
+Apple M5 Pro, Go 1.27.4, Chroma v2.27.0, `CGO_ENABLED=0`, the 37 fletch.page docs at `752e312` (424 fenced blocks):
+
+| Measure | Value |
+| --- | --- |
+| Binary size, program loading and rendering a collection | 9,363,682 B without `highlight`, 13,292,786 B with it: **+3.75 MiB** |
+| Same, `-ldflags="-s -w"` | 6,340,354 B and 9,824,642 B: **+3.32 MiB** |
+| Highlight time per block (`BenchmarkHighlightCorpus`, `-cpu 1`, 3 runs) | median **118 to 127 µs**, p95 498 to 531 µs |
+| Load of all 37 docs (cold, no cache) | 18 to 19 ms without a highlighter, 91 to 94 ms with one |
+
+Reproduce the per-block numbers with `cd content/highlight && go test -run '^$' -bench HighlightCorpus -benchtime 10x -count 3 -cpu 1`.
 
 ## Limits
 

@@ -47,6 +47,8 @@ app.Command(site.Commands()...)
 | --- | --- |
 | `github.com/fletchhq/static` | Exporter, CSP hash pass, checks, `cloudflare` and `plain` targets, preview server, `export` and `preview` commands. |
 | `github.com/fletchhq/static/statictest` | Export inside a test and assert on files, headers, redirects and diagnostics. |
+| `github.com/fletchhq/static/content` | Typed Markdown collections with validated frontmatter, GFM, callouts, code tabs, components in Markdown and hot reload. A separate module. |
+| `github.com/fletchhq/static/content/highlight` | Chroma highlighting with a Crest lexer and the Fletch light/dark stylesheet. A separate module. |
 
 `examples/brochure` is a five-page site with a Formspree form, the Alpine CSP build and `secure.New`, exported with no Node.
 

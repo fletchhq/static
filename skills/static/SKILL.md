@@ -1,6 +1,6 @@
 ---
 name: static
-description: "Read when exporting a Fletch or router app to static files, deploying it to Cloudflare or a plain file host, previewing an export, or fixing an S001-S016 export diagnostic."
+description: "Read when exporting a Fletch or router app to static files, deploying it to Cloudflare or a plain file host, previewing an export, loading Markdown content collections, or fixing an S001-S016 or STATIC_* diagnostic."
 ---
 
 # Static export
@@ -24,6 +24,14 @@ Full reference: `docs/static.md`.
 - No `onclick=` or `style=` attributes (S007). Use the Alpine CSP build and classes.
 - Forms post to an outside service (Formspree and the like); a same-origin POST with a CSRF token is S002.
 - Output must not depend on time or randomness; check with `export --verify` (S006).
+
+## Content collections
+
+- Load Markdown with `content.New[Meta]("docs", content.Auto(fsys, "content/docs"), opts...)` at boot; a bad file fails boot and export, never a request. Pass `docs.Params("slug")` to `static.Paths`.
+- Embed `content.Base` with `yaml:",inline"`. Frontmatter keys are strict: an unknown key is an error, so add the field to `Meta` instead of ignoring it.
+- A `STATIC_*` diagnostic names `file:line:col`; fix the value there. `STATIC_LINK` means a relative `.md` link names a file that is not loaded (missing, or a draft).
+- Components in Markdown start a line with a capital-letter tag and take quoted string attributes only. Register each with `content.Components(content.Component("Name", fn))`.
+- Highlighting lives in `github.com/fletchhq/static/content/highlight`; serve `highlight.CSS(highlight.Fletch)` as an asset.
 
 ## Fixing diagnostics
 
