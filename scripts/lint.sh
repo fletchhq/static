@@ -3,7 +3,7 @@
 # CGO_ENABLED=0. Exits non-zero on any finding.
 #
 #   scripts/lint.sh                  lint every module: the root, content,
-#                                    content/highlight, examples/brochure
+#                                    content/highlight, og, examples/brochure
 #   scripts/lint.sh -- --fix         pass extra flags to golangci-lint
 #
 # GOLANGCI_LINT names the binary (default: golangci-lint on PATH). Its version
@@ -39,7 +39,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 if [ ${#mods[@]} -eq 0 ]; then
-  mods=(. content content/highlight examples/brochure)
+  mods=(. content content/highlight og examples/brochure)
 fi
 
 export CGO_ENABLED=0 GOWORK=off

@@ -29,11 +29,15 @@ var allowedRoot = []string{
 // forbiddenRoot must never reach the root module: the fletch meta-module,
 // the content modules, and the heavy dependencies that belong to them and og.
 var forbiddenRoot = []string{fletchRoot, "github.com/alecthomas/chroma", "golang.org/x/image", "github.com/yuin/goldmark",
-	self + "/content"}
+	self + "/content", self + "/og"}
 
 // forbiddenContent must never reach the content module, so a collection that
 // does not highlight carries no Chroma and no image code.
-var forbiddenContent = []string{self + "/content/highlight", "github.com/alecthomas/chroma", "golang.org/x/image"}
+var forbiddenContent = []string{self + "/content/highlight", "github.com/alecthomas/chroma", "golang.org/x/image", self + "/og"}
+
+// allowedOG are the only modules the og card renderer may depend on besides
+// the standard library: x/image and x/text, which its font parser imports.
+var allowedOG = []string{self + "/og", "golang.org/x/image", "golang.org/x/text"}
 
 func goOut(t *testing.T, dir string, args ...string) string {
 	t.Helper()
@@ -89,6 +93,21 @@ func TestRootModuleDependencies(t *testing.T) {
 			if under(r[0], f) {
 				t.Errorf("root module depends on %s", r[0])
 			}
+		}
+	}
+}
+
+func TestOGModuleDependencies(t *testing.T) {
+	for _, r := range deps(t, "og", "./...") {
+		if r[1] == "true" {
+			continue
+		}
+		ok := false
+		for _, a := range allowedOG {
+			ok = ok || under(r[0], a)
+		}
+		if !ok {
+			t.Errorf("og depends on %s (module %q), outside the allowed set", r[0], r[2])
 		}
 	}
 }

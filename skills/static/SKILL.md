@@ -1,6 +1,6 @@
 ---
 name: static
-description: "Read when exporting a Fletch or router app to static files, deploying it to Cloudflare or a plain file host, previewing an export, loading Markdown content collections, or fixing an S001-S016 or STATIC_* diagnostic."
+description: "Read when exporting a Fletch or router app to static files, deploying it to Cloudflare or a plain file host, previewing an export, loading Markdown content collections, adding site search or OG images, or fixing an S001-S016, SEO001-SEO007 or STATIC_* diagnostic."
 ---
 
 # Static export
@@ -32,6 +32,12 @@ Full reference: `docs/static.md`.
 - A `STATIC_*` diagnostic names `file:line:col`; fix the value there. `STATIC_LINK` means a relative `.md` link names a file that is not loaded (missing, or a draft).
 - Components in Markdown start a line with a capital-letter tag and take quoted string attributes only. Register each with `content.Components(content.Component("Name", fn))`.
 - Highlighting lives in `github.com/fletchhq/static/content/highlight`; serve `highlight.CSS(highlight.Fletch)` as an asset.
+
+## Search, OG cards, SEO
+
+- `static.Search()` writes `/_search/index.json` and `/_search/client.js`. Keep Pagefind markup (`data-pagefind-body`, `-ignore`, `-meta`); load the client with `<script src="/_search/client.js" defer>` and use a `data-fletch-search` box. `--pagefind` runs the real binary only when asked.
+- OG cards come from `github.com/fletchhq/static/og` (its own module): `og.Handler(fn)` on a route whose URLs end in `.png`, listed with `static.Paths`.
+- `static.Checks(seo.Preset())` turns missing head tags, duplicate titles or descriptions, a wrong canonical, a bad `og:image`, sitemap gaps and broken JSON-LD into SEO00X errors; fix the page head, not the check.
 
 ## Fixing diagnostics
 

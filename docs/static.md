@@ -9,6 +9,9 @@ When `github.com/fletchhq/static` is in a Fletch app's `go.mod`, `fletch ax sync
 | Package | Dependencies | Role |
 | --- | --- | --- |
 | `github.com/fletchhq/static` | stdlib, `golang.org/x/net/html`, `fletch/router`, `fletch/cli`, `fletch/ax` | Planner, renderer, reference crawl, CSP hash pass, checks S001 to S016, `cloudflare`, `vercel`, `netlify`, `github-pages` and `plain` targets, a preview server that emulates each, `export` and `preview` commands. |
+| `github.com/fletchhq/static/search` | stdlib, `golang.org/x/net/html` | Static full-text search: a JSON index built from the exported pages and a small browser client. Reads Pagefind's `data-pagefind-*` attributes. Used by `static.Search`. |
+| `github.com/fletchhq/static/seo` | the root package | `seo.Preset()`, an SEO check for `static.Checks` (codes SEO001 to SEO007). |
+| `github.com/fletchhq/static/og` | `golang.org/x/image` | Pure-Go 1200x630 Open Graph card renderer and an `http.Handler` with a disk cache. Its own module; neither the root nor `content` imports it. |
 | `github.com/fletchhq/static/statictest` | the root package | Export inside a test and assert on files, headers, redirects and diagnostics. |
 | `github.com/fletchhq/static/content` | `yuin/goldmark` v1.8.7, `gopkg.in/yaml.v3`, `pelletier/go-toml/v2`, `fletch/crest`, `fletch/router`, `fletch/ax` | Typed Markdown collections: frontmatter, validation, GFM, callouts, code tabs, components, links, hot reload. Its own module; never imports the root package. |
 | `github.com/fletchhq/static/content/highlight` | `alecthomas/chroma/v2`, `content` | `content.Highlighter` on Chroma, the Crest lexer, and the Fletch light/dark stylesheet. Its own module, so a binary that never highlights carries no Chroma. |
@@ -48,7 +51,8 @@ app.Command(Static(app).Commands()...) // export, preview
 | `Assets(dir)` | Asset build dir with `manifest.json`. Default `public/dist`. |
 | `Public(dir)` | Directory copied verbatim. Default `public`. |
 | `CSPStrict()` | A cross-origin script allowed only by the nonce is an error (S008) instead of being allowlisted. |
-| `Checks(fns...)` | Extra checks over the finished export, reported like the built-in ones. |
+| `Checks(fns...)` | Extra checks over the finished export, reported like the built-in ones, such as `seo.Preset()`. |
+| `Search(opts...)` | Build a search index of the exported pages into `/_search/`. See [Search](#search). |
 
 ## What gets exported
 
@@ -141,7 +145,7 @@ Each is an `ax.Diagnostic` with `Code`, `Severity`, `Message`, `Hint` and, when 
 app export [--out dist] [--target cloudflare|vercel|netlify|github-pages|plain] [--url URL] [--base /repo] [--host HOST]
            [--drafts] [--noindex] [--verify] [--allow S007,...] [--json] [--dry-run]
            [--page-timeout 30s] [--write-config] [--vercel-json] [--cname DOMAIN]
-           [--write-workflow] [--serve] [--port 4321]
+           [--write-workflow] [--pagefind] [--serve] [--port 4321]
 app preview [--target cloudflare|vercel|netlify|github-pages|plain] [--port 4321] [--base /repo] [--json] [dir]
 ```
 
@@ -156,6 +160,78 @@ app preview [--target cloudflare|vercel|netlify|github-pages|plain] [--port 4321
 - **plain:** files and `404.html`; rule files are ordinary files.
 
 The emulators are written from each host's documentation. They are not a replacement for the one real smoke deploy per host. `NO_COLOR` and `--json` give clean output.
+
+`--pagefind` (`ExportOptions.Pagefind`) runs the `pagefind` binary over the written site before it replaces the previous export, so `/pagefind/` sits next to the built-in index. It is never run otherwise, and the export fails at once if `pagefind` is not on `PATH`.
+
+## Search
+
+`static.Search(opts...)` indexes every exported 200 HTML page that is not noindex and writes:
+
+- `/_search/index.json`: one file while it stays under 1 MiB (`search.ShardSize(n)` changes the limit). Above it, `index.json` keeps the page list, terms move to `t-<hex code point of the first letter>.json`, and page text to `x-<n>.json` chunks, loaded on demand.
+- `/_search/client.js`: about 6 KB of plain JavaScript with no `eval`, inline handlers or inline styles, so it runs under a hashed CSP with `'self'` in `script-src` and `connect-src`.
+
+`search.Include("/", "/docs/*")` and `search.Exclude(...)` take the same globs as `static.Exclude`. Indexing follows Pagefind's attributes, so existing markup needs no change:
+
+| Attribute | Effect |
+| --- | --- |
+| `data-pagefind-body` | Index only inside these elements. Once any page has one, pages without it are left out. |
+| `data-pagefind-ignore` | Leave the element out of the index; `="all"` also skips its metadata and title. `nav`, `footer`, `form`, `script`, `style`, `noscript`, `template`, `svg` and `iframe` are skipped by default. |
+| `data-pagefind-meta` | `key` (element text), `key[attr]` (attribute) and a last `key:value` (runs to the end). `title` defaults to the first `h1`, then `<title>`; `image` and `image_alt` to the first `img` after the `h1`. |
+| `data-pagefind-default-meta` | The same syntax, used only where nothing else set the key. |
+| `data-pagefind-index-attrs` | Index the named attributes of the element, such as `alt`. |
+
+Ranking is BM25 (k1 1.2, b 0.75) where every query word must match, as a word or as a prefix of at least two letters at half weight. Title words count five more times and heading words once more. Results carry an excerpt of 30 words around the best match, HTML-escaped, with matches in `<mark>`. `search.Build(pages).Search(q, n)` runs the same ranking in Go, and a headless-Chrome test keeps the two in step.
+
+Load the client and mark up a search box; it is wired up on load:
+
+```html
+<script src="/_search/client.js" defer></script>
+<div data-fletch-search data-limit="8" data-empty="Nothing found">
+  <input type="search" aria-label="Search the docs">
+  <ol data-fletch-search-results hidden></ol>
+</div>
+```
+
+Each result is `<li class="fletch-search-result"><a>title</a><p class="fletch-search-excerpt">…</p></li>`, and the box fires a `fletch-search` event with the query and results. For a custom UI, call `fletchSearch.search(query, limit)`, which resolves to `{url, title, meta, score, excerpt, parts}`.
+
+## OG cards
+
+`github.com/fletchhq/static/og` draws 1200x630 PNG cards from a node tree: `Box` (solid or `LinearGradient` fill, border, radius, padding, fixed size), `Row` and `Column` (gap, `Align`, `Justify`, `Spacer`), `Layer` (stacked), `Text` (TTF/OTF from `og.ParseFont(bytes)`, kerning, `Balance`, `MaxLines` with an ellipsis, `MinSize` fitting), `Grid`, `Badge` and `FitTitle`. Shaping is kerning only, which suits Latin text.
+
+`og.Handler(fn)` serves `fn`'s card as `image/png` with an ETag and caches the PNG in `.fletch/cache/static/og/` by a hash of the card's content (`og.CacheDir` changes it). A static export names files after URLs, so give card routes a `.png` path:
+
+```go
+r.Handle("GET", "/og/{slug...}", og.Handler(func(r *http.Request) (og.Node, error) {
+	slug, ok := strings.CutSuffix(r.PathValue("slug"), ".png")
+	doc, found := docs.Get(slug)
+	if !ok || !found {
+		return nil, og.ErrNotFound
+	}
+	return docCard(doc), nil
+}))
+
+static.Paths("/og/{slug...}", func(ctx context.Context) ([]static.Params, error) {
+	ps, err := docs.Params("slug")(ctx)
+	for _, p := range ps {
+		p["slug"] += ".png"
+	}
+	return ps, err
+})
+```
+
+## SEO checks
+
+`static.Checks(seo.Preset())` checks every exported 200 HTML page that is not noindex (by `<meta name="robots">` or an `X-Robots-Tag` rule, so `--noindex` exports pass). Each finding is an error. `seo.ImageSize(w, h)` and `seo.MaxImageBytes(n)` change the image limits.
+
+| Code | Detects |
+| --- | --- |
+| SEO001 | A missing or empty `<title>`, `<meta name="description">`, `<link rel="canonical">`, `og:title`, `og:description`, `og:image` or `twitter:card` |
+| SEO002 | A `<title>` used by another page |
+| SEO003 | A description used by another page |
+| SEO004 | A canonical URL that is not the page's own absolute URL |
+| SEO005 | A same-origin `og:image` that is not in the export, does not decode, is not 1200x630, or is 300,000 bytes or more |
+| SEO006 | A page missing from the sitemap (a sitemap index is followed), or no `sitemap.xml` |
+| SEO007 | A `<script type="application/ld+json">` that is not valid JSON |
 
 ## In handlers
 
