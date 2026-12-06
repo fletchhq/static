@@ -1,0 +1,8 @@
+404.html
+about.html
+docs/intro.html
+index.html
+llms.txt
+robots.txt
+sitemap.xml
+vercel.json

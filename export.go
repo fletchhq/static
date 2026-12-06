@@ -81,6 +81,22 @@ func (s *Site) newExporter(o ExportOptions) (*exporter, error) {
 	if e.target == nil {
 		e.target = Cloudflare()
 	}
+	if o.VercelJSON {
+		vt, ok := e.target.(vercelTarget)
+		if !ok {
+			return nil, fmt.Errorf("static: VercelJSON applies to the vercel target, not %s", e.target.Name())
+		}
+		vt.json = true
+		e.target = vt
+	}
+	if o.CNAME != "" {
+		if e.target.Name() != "github-pages" {
+			return nil, fmt.Errorf("static: CNAME applies to the github-pages target, not %s", e.target.Name())
+		}
+		if !validCNAME(o.CNAME) {
+			return nil, fmt.Errorf("static: CNAME %q must be a bare domain such as docs.example.com", o.CNAME)
+		}
+	}
 	if e.timeout <= 0 {
 		e.timeout = 30 * time.Second
 	}
@@ -630,8 +646,14 @@ func (e *exporter) assemble() *Built {
 	b.Files = append(b.Files, e.extra...)
 
 	e.addGenerated(b)
-	e.checkCollisions(b)
 	b.Redirects = e.finalRedirects()
+	if e.target.Limits().RedirectPages {
+		e.addRedirectStubs(b)
+	}
+	if e.target.Name() == "github-pages" {
+		b.CNAME = ghCNAME(e.opts.CNAME, e.site.String(), e.hasURL)
+	}
+	e.checkCollisions(b)
 	b.Headers = e.headerRules(b)
 	e.checkLimits(b)
 	slices.SortFunc(b.Files, func(x, y File) int { return strings.Compare(x.Path, y.Path) })

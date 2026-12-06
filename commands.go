@@ -32,11 +32,11 @@ func (s *Site) exportCommand() cli.Command {
 	return cli.Command{
 		Name:    "export",
 		Summary: "Render the site to static files for a host",
-		Usage:   "export [--out dist] [--target cloudflare|plain] [--url URL] [--verify] [--json]",
+		Usage:   "export [--out dist] [--target cloudflare|vercel|netlify|github-pages|plain] [--url URL] [--verify] [--json]",
 		BuiltIn: true,
 		Flags: func(fs *flag.FlagSet) {
 			fs.String("out", "dist", "output directory")
-			fs.String("target", "cloudflare", "host to export for: cloudflare or plain")
+			fs.String("target", "cloudflare", "host to export for: "+strings.Join(TargetNames, ", "))
 			fs.String("url", "", "public site URL (default: static.URL, then APP_URL)")
 			fs.String("base", "", "path prefix the site is served under, such as /repo")
 			fs.String("host", "", "also export the routes of this Host group, and send it as the Host")
@@ -47,7 +47,10 @@ func (s *Site) exportCommand() cli.Command {
 			fs.Bool("json", false, "print the report as JSON")
 			fs.Bool("dry-run", false, "render and check, but write nothing")
 			fs.Duration("page-timeout", 30*time.Second, "longest time one page may render")
-			fs.Bool("write-config", false, "create wrangler.jsonc with the assets block if it does not exist")
+			fs.Bool("write-config", false, "create the host's config file if it does not exist: wrangler.jsonc (cloudflare) or netlify.toml (netlify)")
+			fs.Bool("vercel-json", false, "with --target vercel, write plain files and a vercel.json instead of the Build Output API layout")
+			fs.String("cname", "", "with --target github-pages, the custom domain for the CNAME file (default: the --url host, unless a github.io address)")
+			fs.Bool("write-workflow", false, "with --target github-pages, create .github/workflows/pages.yml if it does not exist")
 			fs.Bool("serve", false, "preview the export after writing it")
 			fs.Int("port", 4321, "preview port (with --serve)")
 		},
@@ -71,9 +74,13 @@ func (s *Site) runExport(ctx context.Context, c *cli.Context) error {
 		Out: c.String("out"), Target: t, URL: c.String("url"), Base: c.String("base"), Host: c.String("host"),
 		Drafts: c.Bool("drafts"), NoIndex: c.Bool("noindex"), Verify: c.Bool("verify"), Allow: allow,
 		DryRun: c.Bool("dry-run"), PageTimeout: c.Duration("page-timeout"),
+		VercelJSON: c.Bool("vercel-json"), CNAME: c.String("cname"),
 	}
 	rep, err := s.Export(ctx, o)
 	if rep == nil {
+		if err != nil && (o.VercelJSON || o.CNAME != "") {
+			return fmt.Errorf("%w: %v", cli.ErrUsage, err)
+		}
 		return err
 	}
 	if werr := writeLastExport(rep); werr != nil {
@@ -95,13 +102,71 @@ func (s *Site) runExport(ctx context.Context, c *cli.Context) error {
 		return err
 	}
 
-	if t.Name() == "cloudflare" && !o.DryRun {
-		if err := s.wranglerStep(c, o.Out, jsonOut); err != nil {
+	if !o.DryRun {
+		if err := s.hostStep(c, t.Name(), o.Out, jsonOut); err != nil {
 			return err
 		}
 	}
 	if c.Bool("serve") && !o.DryRun {
 		return servePreview(ctx, c.Stdout, o.Out, PreviewOptions{Target: t.Name(), Base: rep.Base, Slash: s.cfg.slash}, c.Int("port"), jsonOut)
+	}
+	return nil
+}
+
+// hostStep prints or creates the project file a host needs next to the
+// export: wrangler.jsonc, netlify.toml or the Pages workflow.
+func (s *Site) hostStep(c *cli.Context, target, out string, jsonOut bool) error {
+	switch target {
+	case "cloudflare":
+		return s.wranglerStep(c, out, jsonOut)
+	case "netlify":
+		return netlifyStep(c, out, jsonOut)
+	case "github-pages":
+		return workflowStep(c, out, jsonOut)
+	}
+	return nil
+}
+
+func netlifyStep(c *cli.Context, out string, jsonOut bool) error {
+	st := cli.StyleFor(c.Stdout)
+	if !c.Bool("write-config") {
+		if !jsonOut {
+			if _, err := os.Stat("netlify.toml"); err != nil {
+				fmt.Fprintf(c.Stdout, "\n  %s\n%s\n", st.Dim("netlify.toml (or run with --write-config):"), NetlifyConfig(out))
+			}
+		}
+		return nil
+	}
+	wd, err := os.Getwd()
+	if err != nil {
+		return err
+	}
+	file, created, err := WriteNetlifyConfig(wd, out)
+	return reportCreated(c, st, file, created, err, jsonOut)
+}
+
+func workflowStep(c *cli.Context, out string, jsonOut bool) error {
+	if !c.Bool("write-workflow") {
+		return nil
+	}
+	wd, err := os.Getwd()
+	if err != nil {
+		return err
+	}
+	file, created, err := WritePagesWorkflow(wd, out)
+	return reportCreated(c, cli.StyleFor(c.Stdout), file, created, err, jsonOut)
+}
+
+func reportCreated(c *cli.Context, st cli.Style, file string, created bool, err error, jsonOut bool) error {
+	if err != nil {
+		return err
+	}
+	if !jsonOut {
+		if created {
+			fmt.Fprintf(c.Stdout, "  %s %s\n", st.Green("created"), file)
+		} else {
+			fmt.Fprintf(c.Stdout, "  %s %s exists; not overwritten\n", st.Dim("kept"), file)
+		}
 	}
 	return nil
 }
@@ -211,10 +276,10 @@ func (s *Site) previewCommand() cli.Command {
 	return cli.Command{
 		Name:    "preview",
 		Summary: "Serve an export with the host's redirect, header and 404 rules",
-		Usage:   "preview [--target cloudflare|plain] [--port 4321] [--base /repo] [--json] [dir]",
+		Usage:   "preview [--target cloudflare|vercel|netlify|github-pages|plain] [--port 4321] [--base /repo] [--json] [dir]",
 		BuiltIn: true,
 		Flags: func(fs *flag.FlagSet) {
-			fs.String("target", "cloudflare", "host to emulate: cloudflare or plain")
+			fs.String("target", "cloudflare", "host to emulate: "+strings.Join(TargetNames, ", "))
 			fs.Int("port", 4321, "port to listen on (the next free one if taken)")
 			fs.String("base", "", "path prefix the site is served under")
 			fs.Bool("json", false, "print the address as JSON")
@@ -232,6 +297,11 @@ func (s *Site) previewCommand() cli.Command {
 
 // inferSlash guesses the slash policy of an existing export from its layout.
 func inferSlash(fsys fs.FS) SlashPolicy {
+	if sub, err := fs.Sub(fsys, vercelStaticDir); err == nil {
+		if _, err := fs.Stat(sub, "."); err == nil {
+			fsys = sub
+		}
+	}
 	flat, dirs := 0, 0
 	err := fs.WalkDir(fsys, ".", func(p string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() || !strings.HasSuffix(p, ".html") || p == "index.html" || p == "404.html" {

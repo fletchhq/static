@@ -1,0 +1,5 @@
+/legacy /about 302
+/legacy/ /about 302
+/blog/* /news/:splat 301
+/old /about 301
+/old/ /about 301

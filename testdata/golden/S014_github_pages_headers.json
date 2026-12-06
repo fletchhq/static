@@ -1,0 +1,13 @@
+[
+  {
+    "code": "S014",
+    "severity": "info",
+    "message": "CSP directives frame-ancestors 'none' need a header; pages whose policy is in \u003cmeta\u003e (including 404.html) lose them"
+  },
+  {
+    "code": "S014",
+    "severity": "info",
+    "message": "target github-pages cannot set response headers; Permissions-Policy, Referrer-Policy, Strict-Transport-Security, X-Content-Type-Options, X-Frame-Options are listed in the report only",
+    "hint": "Configure them on the server in front of the files"
+  }
+]

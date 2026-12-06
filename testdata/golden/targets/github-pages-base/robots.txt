@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://watzon.github.io/repo/sitemap.xml

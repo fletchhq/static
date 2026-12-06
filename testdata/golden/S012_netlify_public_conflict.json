@@ -1,0 +1,8 @@
+[
+  {
+    "code": "S012",
+    "severity": "warning",
+    "message": "public/_redirects sends /old to /elsewhere 301, but the export sends it to /about 301",
+    "hint": "The generated rule comes first and wins; remove the one in public/ to silence this"
+  }
+]

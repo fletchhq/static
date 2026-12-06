@@ -1,0 +1,9 @@
+[
+  {
+    "code": "S012",
+    "severity": "error",
+    "path": "/feed.xml",
+    "message": "redirect /feed.xml: a stub page would be served as .xml, which browsers do not follow",
+    "hint": "List each URL as its own redirect, or move the redirect into the app's links"
+  }
+]
