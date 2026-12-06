@@ -1,9 +1,9 @@
-github.com/fletchhq/fletch/ax v0.3.0 h1:ecIliguptFn4iepD+CPGovYxKMjSw754D0zhCItYq9Y=
-github.com/fletchhq/fletch/ax v0.3.0/go.mod h1:7xOoUiWJw5RJBciLRo69MDEpCyrS3c+Rea9G1WTGWtQ=
-github.com/fletchhq/fletch/crest v0.3.0 h1:x7eODNIgnkZKDnT3sd1tFotKAW82f8Uqf5/trHyBvIQ=
-github.com/fletchhq/fletch/crest v0.3.0/go.mod h1:HU12tbHfDDDYVx41u6nx4WA0bgVhR8CSxsU6yxn6j/c=
-github.com/fletchhq/fletch/router v0.3.1-0.20261206051446-b85612338bca h1:EqDybTf8KlOSw7u9W+Dus6oBg/REfBVRIUTmu2D/Zt8=
-github.com/fletchhq/fletch/router v0.3.1-0.20261206051446-b85612338bca/go.mod h1:741qhuU2tA9kux8evSVqZT3/FQ4qCga8Ybh68tg8f64=
+github.com/fletchhq/fletch/ax v0.4.0 h1:OoLtYW0aKuo+VJ5CL5Rmwy/OXVt1YfdjkF5j2X/vKp8=
+github.com/fletchhq/fletch/ax v0.4.0/go.mod h1:7xOoUiWJw5RJBciLRo69MDEpCyrS3c+Rea9G1WTGWtQ=
+github.com/fletchhq/fletch/crest v0.4.0 h1:CXGWy/9JfIja/hN3asAThqgBEImZGMP6H6tf1Qb5UM0=
+github.com/fletchhq/fletch/crest v0.4.0/go.mod h1:HU12tbHfDDDYVx41u6nx4WA0bgVhR8CSxsU6yxn6j/c=
+github.com/fletchhq/fletch/router v0.4.0 h1:7H2oSDO0jIhpKiu8XXufo+d1NkG8MTuUxkLmTeztViA=
+github.com/fletchhq/fletch/router v0.4.0/go.mod h1:741qhuU2tA9kux8evSVqZT3/FQ4qCga8Ybh68tg8f64=
 github.com/pelletier/go-toml/v2 v2.4.3 h1:GTRvJQutkOSftxIFD5xw9aepkYNuPWmVJpffdDPYVpY=
 github.com/pelletier/go-toml/v2 v2.4.3/go.mod h1:2gIqNv+qfxSVS7cM2xJQKtLSTLUE9V8t9Stt+h56mCY=
 github.com/yuin/goldmark v1.8.7 h1:XT/tNqCIbabh0ln675w4x3dv04kQBKi8NwYqi9IJaxI=
