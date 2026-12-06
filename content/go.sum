@@ -1,0 +1,14 @@
+github.com/fletchhq/fletch/ax v0.3.0 h1:ecIliguptFn4iepD+CPGovYxKMjSw754D0zhCItYq9Y=
+github.com/fletchhq/fletch/ax v0.3.0/go.mod h1:7xOoUiWJw5RJBciLRo69MDEpCyrS3c+Rea9G1WTGWtQ=
+github.com/fletchhq/fletch/crest v0.3.0 h1:x7eODNIgnkZKDnT3sd1tFotKAW82f8Uqf5/trHyBvIQ=
+github.com/fletchhq/fletch/crest v0.3.0/go.mod h1:HU12tbHfDDDYVx41u6nx4WA0bgVhR8CSxsU6yxn6j/c=
+github.com/fletchhq/fletch/router v0.3.1-0.20261206051446-b85612338bca h1:EqDybTf8KlOSw7u9W+Dus6oBg/REfBVRIUTmu2D/Zt8=
+github.com/fletchhq/fletch/router v0.3.1-0.20261206051446-b85612338bca/go.mod h1:741qhuU2tA9kux8evSVqZT3/FQ4qCga8Ybh68tg8f64=
+github.com/pelletier/go-toml/v2 v2.4.3 h1:GTRvJQutkOSftxIFD5xw9aepkYNuPWmVJpffdDPYVpY=
+github.com/pelletier/go-toml/v2 v2.4.3/go.mod h1:2gIqNv+qfxSVS7cM2xJQKtLSTLUE9V8t9Stt+h56mCY=
+github.com/yuin/goldmark v1.8.7 h1:XT/tNqCIbabh0ln675w4x3dv04kQBKi8NwYqi9IJaxI=
+github.com/yuin/goldmark v1.8.7/go.mod h1:ip/1k0VRfGynBgxOz0yCqHrbZXhcjxyuS66Brc7iBKg=
+gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405 h1:yhCVgyC4o1eVCa2tZl7eS0r+SDo693bJlVdllGtEeKM=
+gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405/go.mod h1:Co6ibVJAznAaIkqp8huTwlJQCZ016jof/cbN4VW5Yz0=
+gopkg.in/yaml.v3 v3.0.1 h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
+gopkg.in/yaml.v3 v3.0.1/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=

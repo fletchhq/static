@@ -1,0 +1,2540 @@
+{
+ "data/cache": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "configuration",
+   "level": 2
+  },
+  {
+   "id": "core-concepts",
+   "level": 2
+  },
+  {
+   "id": "the-cachecache-contract",
+   "level": 3
+  },
+  {
+   "id": "choosing-a-backend",
+   "level": 3
+  },
+  {
+   "id": "in-memory-lru-cachememory",
+   "level": 4
+  },
+  {
+   "id": "sqlite-cachesqlite",
+   "level": 4
+  },
+  {
+   "id": "postgres-githubcomfletchhqfletchcachepostgres",
+   "level": 4
+  },
+  {
+   "id": "redis--valkey-githubcomfletchhqfletchcacheredis",
+   "level": 4
+  },
+  {
+   "id": "common-tasks",
+   "level": 2
+  },
+  {
+   "id": "cache-aside-reads-with-json",
+   "level": 3
+  },
+  {
+   "id": "allocation-free-reads-with-cacheappendget",
+   "level": 3
+  },
+  {
+   "id": "observing-cache-operations-in-the-dev-dashboard",
+   "level": 3
+  },
+  {
+   "id": "testing-a-custom-backend-with-cachetestrun",
+   "level": 3
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "core-package-githubcomfletchhqfletchcache",
+   "level": 3
+  },
+  {
+   "id": "app-integration-redis-postgres-and-test-suite",
+   "level": 3
+  }
+ ],
+ "data/config": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "7-layer-precedence",
+   "level": 2
+  },
+  {
+   "id": "loading-typed-configuration",
+   "level": 2
+  },
+  {
+   "id": "yaml-layout-overlays-and-interpolation",
+   "level": 2
+  },
+  {
+   "id": "active-section-interpolation",
+   "level": 3
+  },
+  {
+   "id": "helper-types-and-automatic-redaction",
+   "level": 2
+  },
+  {
+   "id": "encrypted-credentials",
+   "level": 2
+  },
+  {
+   "id": "managing-credentials-with-the-cli",
+   "level": 3
+  },
+  {
+   "id": "pluggable-providers-and-aws-configaws",
+   "level": 2
+  },
+  {
+   "id": "cli-commands-and-diagnostics",
+   "level": 2
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "core-functions",
+   "level": 3
+  },
+  {
+   "id": "loader-options",
+   "level": 3
+  },
+  {
+   "id": "encrypted-credential-primitives",
+   "level": 3
+  }
+ ],
+ "data/nock": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "opening-a-database",
+   "level": 2
+  },
+  {
+   "id": "connection-pools-datapostgres",
+   "level": 2
+  },
+  {
+   "id": "declarative-schemas-nockschema",
+   "level": 2
+  },
+  {
+   "id": "customizing-generated-go-names",
+   "level": 3
+  },
+  {
+   "id": "soft-deletes",
+   "level": 3
+  },
+  {
+   "id": "vector-columns-and-custom-index-methods",
+   "level": 3
+  },
+  {
+   "id": "generating-and-running-migrations",
+   "level": 2
+  },
+  {
+   "id": "querying-with-nock",
+   "level": 2
+  },
+  {
+   "id": "selecting-inserting-updating-and-deleting",
+   "level": 3
+  },
+  {
+   "id": "text-search-pagination-and-safe-sorting",
+   "level": 3
+  },
+  {
+   "id": "aggregates-and-cross-dialect-timestamps",
+   "level": 3
+  },
+  {
+   "id": "explicit-preloading",
+   "level": 3
+  },
+  {
+   "id": "transactions-rls-hooks-and-sentinel-errors",
+   "level": 3
+  },
+  {
+   "id": "testing-and-inspection",
+   "level": 2
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "schema-column-types",
+   "level": 3
+  },
+  {
+   "id": "table-options-and-index-methods",
+   "level": 3
+  },
+  {
+   "id": "fletch-db-cli-commands",
+   "level": 3
+  },
+  {
+   "id": "datapostgresopenpool-options",
+   "level": 3
+  },
+  {
+   "id": "sentinel-errors",
+   "level": 3
+  }
+ ],
+ "data/pubsub": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "wiring-the-bus-and-backends",
+   "level": 2
+  },
+  {
+   "id": "topics-and-publishing",
+   "level": 2
+  },
+  {
+   "id": "subscribing",
+   "level": 2
+  },
+  {
+   "id": "broadcast-subscriptions",
+   "level": 3
+  },
+  {
+   "id": "consumer-groups",
+   "level": 3
+  },
+  {
+   "id": "wildcard-patterns",
+   "level": 3
+  },
+  {
+   "id": "binding-a-topic-for-liveview",
+   "level": 3
+  },
+  {
+   "id": "transactional-publishing-and-the-sql-outbox",
+   "level": 2
+  },
+  {
+   "id": "middleware-decode-errors-and-observability",
+   "level": 2
+  },
+  {
+   "id": "backend-notes",
+   "level": 2
+  },
+  {
+   "id": "postgres-pubsubpostgres-and-pubsubpgnotify",
+   "level": 3
+  },
+  {
+   "id": "nats-jetstream-pubsubnats",
+   "level": 3
+  },
+  {
+   "id": "amazon-sns-pubsubsns",
+   "level": 3
+  },
+  {
+   "id": "redis-pubsubredis",
+   "level": 3
+  },
+  {
+   "id": "testing-custom-brokers",
+   "level": 3
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "backend-capabilities",
+   "level": 3
+  },
+  {
+   "id": "pubsubnewbus-options",
+   "level": 3
+  },
+  {
+   "id": "subscribe-options",
+   "level": 3
+  }
+ ],
+ "data/quiver": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "configuring-a-driver",
+   "level": 2
+  },
+  {
+   "id": "defining-jobs-and-handlers",
+   "level": 2
+  },
+  {
+   "id": "enqueueing-jobs",
+   "level": 2
+  },
+  {
+   "id": "unique-jobs-and-deduplication",
+   "level": 3
+  },
+  {
+   "id": "transactional-enqueue-and-the-sql-outbox",
+   "level": 3
+  },
+  {
+   "id": "outcomes-retries-and-idempotency",
+   "level": 2
+  },
+  {
+   "id": "queues-leases-and-middleware",
+   "level": 2
+  },
+  {
+   "id": "schedules-and-cron-expressions",
+   "level": 2
+  },
+  {
+   "id": "operating-queues-cli-and-dev-dashboard",
+   "level": 2
+  },
+  {
+   "id": "fletch-jobs-cli",
+   "level": 3
+  },
+  {
+   "id": "dev-dashboard-jobs-panel",
+   "level": 3
+  },
+  {
+   "id": "testing-with-a-virtual-clock",
+   "level": 3
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "drivers-and-capabilities",
+   "level": 3
+  },
+  {
+   "id": "enqueue-options",
+   "level": 3
+  },
+  {
+   "id": "queue-options",
+   "level": 3
+  }
+ ],
+ "data/storage": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "configuring-disks-and-the-manager",
+   "level": 2
+  },
+  {
+   "id": "declarative-disk-config-configstorageyaml",
+   "level": 3
+  },
+  {
+   "id": "key-validation",
+   "level": 3
+  },
+  {
+   "id": "capabilities-and-helper-functions",
+   "level": 2
+  },
+  {
+   "id": "signed-disks-and-expiring-downloads",
+   "level": 2
+  },
+  {
+   "id": "amazon-s3-and-s3-compatible-stores-storages3",
+   "level": 2
+  },
+  {
+   "id": "direct-browser-uploads-via-uploadsigner",
+   "level": 3
+  },
+  {
+   "id": "blob-tracking-and-orphan-cleanup-storageblob",
+   "level": 2
+  },
+  {
+   "id": "on-demand-image-variants-storagevariants",
+   "level": 2
+  },
+  {
+   "id": "transactional-mail-overview-mail",
+   "level": 2
+  },
+  {
+   "id": "cli-dev-dashboard-and-testing",
+   "level": 2
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "optional-capability-interfaces",
+   "level": 3
+  },
+  {
+   "id": "storages3-options",
+   "level": 3
+  },
+  {
+   "id": "fletch-storage-subcommands",
+   "level": 3
+  }
+ ],
+ "ecosystem/aikit": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "installation-and-module-layout",
+   "level": 2
+  },
+  {
+   "id": "generation-streaming-and-structured-output",
+   "level": 2
+  },
+  {
+   "id": "core-options-and-multimodal-helpers",
+   "level": 3
+  },
+  {
+   "id": "tools-and-json-schema-aikitschema",
+   "level": 3
+  },
+  {
+   "id": "provider-drivers",
+   "level": 2
+  },
+  {
+   "id": "frontend-streaming-streamvercel-and-streamagui",
+   "level": 2
+  },
+  {
+   "id": "stateful-agents-persistence-and-chat-ui",
+   "level": 2
+  },
+  {
+   "id": "defining-and-running-an-agent-aikitagent",
+   "level": 3
+  },
+  {
+   "id": "approvals-and-cli-repl",
+   "level": 3
+  },
+  {
+   "id": "persistence-and-vectors-aikitnock",
+   "level": 3
+  },
+  {
+   "id": "http-endpoints-aikitagentweb-and-live-ui-aikitlive",
+   "level": 3
+  },
+  {
+   "id": "model-context-protocol-aikitmcp",
+   "level": 2
+  },
+  {
+   "id": "chat-platform-bots-aikitconverse",
+   "level": 2
+  },
+  {
+   "id": "observability-and-dev-recording-aikitobs-and-aikitairec",
+   "level": 2
+  },
+  {
+   "id": "testing-and-evals-aikitaitest-and-aikiteval",
+   "level": 2
+  },
+  {
+   "id": "unit-tests-and-cassettes-aikitaitest",
+   "level": 3
+  },
+  {
+   "id": "evals-aikiteval",
+   "level": 3
+  }
+ ],
+ "ecosystem/domains": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "installation",
+   "level": 2
+  },
+  {
+   "id": "core-concepts",
+   "level": 2
+  },
+  {
+   "id": "normalization-and-zone-protection",
+   "level": 3
+  },
+  {
+   "id": "domain-records-and-storage",
+   "level": 3
+  },
+  {
+   "id": "bounded-resolver-cache",
+   "level": 3
+  },
+  {
+   "id": "domain-lifecycle",
+   "level": 3
+  },
+  {
+   "id": "common-tasks",
+   "level": 2
+  },
+  {
+   "id": "serving-custom-domains-on-a-fletch-router",
+   "level": 3
+  },
+  {
+   "id": "creating-a-domain-claim",
+   "level": 3
+  },
+  {
+   "id": "verifying-dns-and-advancing-state",
+   "level": 3
+  },
+  {
+   "id": "wiring-caddy-on-demand-tls",
+   "level": 3
+  },
+  {
+   "id": "integrating-with-nock-quiver-pubsub-and-sight",
+   "level": 3
+  },
+  {
+   "id": "advanced-usage",
+   "level": 2
+  },
+  {
+   "id": "local-development-without-dns",
+   "level": 3
+  },
+  {
+   "id": "testing-custom-stores-with-domainstest",
+   "level": 3
+  },
+  {
+   "id": "cross-host-architecture-in-fletch",
+   "level": 3
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "lifecycle-states-and-sentinel-errors",
+   "level": 3
+  },
+  {
+   "id": "resolver-middleware-and-ask-options",
+   "level": 3
+  },
+  {
+   "id": "verification-problem-codes",
+   "level": 3
+  }
+ ],
+ "ecosystem/flags": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "installation",
+   "level": 2
+  },
+  {
+   "id": "core-concepts",
+   "level": 2
+  },
+  {
+   "id": "defining-typed-flags",
+   "level": 3
+  },
+  {
+   "id": "resolvers-and-sticky-evaluation",
+   "level": 3
+  },
+  {
+   "id": "evaluation-scopes",
+   "level": 3
+  },
+  {
+   "id": "per-request-memoization",
+   "level": 3
+  },
+  {
+   "id": "common-tasks",
+   "level": 2
+  },
+  {
+   "id": "evaluating-and-mutating-flags",
+   "level": 3
+  },
+  {
+   "id": "persisting-overrides-with-flagsnock",
+   "level": 3
+  },
+  {
+   "id": "gating-http-and-fletch-router-routes",
+   "level": 3
+  },
+  {
+   "id": "checking-flags-in-crest-and-go-templates",
+   "level": 3
+  },
+  {
+   "id": "building-an-admin-or-sight-management-view",
+   "level": 3
+  },
+  {
+   "id": "advanced-usage",
+   "level": 2
+  },
+  {
+   "id": "testing-with-flagstest",
+   "level": 3
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "manager-flag-and-scoped-methods",
+   "level": 3
+  },
+  {
+   "id": "scopes-resolvers-middleware-and-errors",
+   "level": 3
+  }
+ ],
+ "ecosystem/overview": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "packages-at-a-glance",
+   "level": 2
+  },
+  {
+   "id": "automatic-docs-and-skills-discovery",
+   "level": 2
+  }
+ ],
+ "ecosystem/pulse": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "installation",
+   "level": 2
+  },
+  {
+   "id": "core-concepts",
+   "level": 2
+  },
+  {
+   "id": "non-blocking-recorder-lifecycle",
+   "level": 3
+  },
+  {
+   "id": "metrics-buckets-and-16-bin-histograms",
+   "level": 3
+  },
+  {
+   "id": "time-windows-stats-and-series",
+   "level": 3
+  },
+  {
+   "id": "common-tasks",
+   "level": 2
+  },
+  {
+   "id": "choosing-and-migrating-a-store",
+   "level": 3
+  },
+  {
+   "id": "instrumenting-http-sql-jobs-cache-outbound-http-exceptions-and-runtime",
+   "level": 3
+  },
+  {
+   "id": "mounting-the-sight-observability-dashboard-pulsepulsesight",
+   "level": 3
+  },
+  {
+   "id": "advanced-usage",
+   "level": 2
+  },
+  {
+   "id": "querying-rollups-and-building-custom-views",
+   "level": 3
+  },
+  {
+   "id": "contract-testing-custom-pulsestore-implementations",
+   "level": 3
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "recorder-options-pulsenew",
+   "level": 3
+  },
+  {
+   "id": "storage-and-pulsesight-options",
+   "level": 3
+  }
+ ],
+ "ecosystem/search": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "installation",
+   "level": 2
+  },
+  {
+   "id": "core-concepts",
+   "level": 2
+  },
+  {
+   "id": "documents-and-searchable",
+   "level": 3
+  },
+  {
+   "id": "validation-rules",
+   "level": 3
+  },
+  {
+   "id": "queries-filters-facets-and-highlighting",
+   "level": 3
+  },
+  {
+   "id": "common-tasks",
+   "level": 2
+  },
+  {
+   "id": "configuring-a-search-engine",
+   "level": 3
+  },
+  {
+   "id": "indexing-records-and-running-typed-searches",
+   "level": 3
+  },
+  {
+   "id": "async-indexing-with-searchquiver",
+   "level": 3
+  },
+  {
+   "id": "advanced-usage",
+   "level": 2
+  },
+  {
+   "id": "handling-meilisearch-errors-and-async-tasks",
+   "level": 3
+  },
+  {
+   "id": "testing-with-searchsearchtest",
+   "level": 3
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "core-search-types-helpers-and-constants",
+   "level": 3
+  },
+  {
+   "id": "searchquiver-job-kinds-and-indexer-methods",
+   "level": 3
+  },
+  {
+   "id": "backend-options",
+   "level": 3
+  }
+ ],
+ "ecosystem/sight": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "installation",
+   "level": 2
+  },
+  {
+   "id": "panels-and-mounting",
+   "level": 2
+  },
+  {
+   "id": "dedicated-admin-host",
+   "level": 3
+  },
+  {
+   "id": "resources-repositories-and-soft-deletes",
+   "level": 2
+  },
+  {
+   "id": "soft-deletes",
+   "level": 3
+  },
+  {
+   "id": "form-sections-aside-layout-and-fields",
+   "level": 2
+  },
+  {
+   "id": "field-modifiers-and-inline-actions",
+   "level": 3
+  },
+  {
+   "id": "uploads-and-built-in-markdown-preview",
+   "level": 3
+  },
+  {
+   "id": "rich-text-editing-and-custom-widgets",
+   "level": 2
+  },
+  {
+   "id": "defining-a-shared-renderer",
+   "level": 3
+  },
+  {
+   "id": "attaching-the-editor-widget",
+   "level": 3
+  },
+  {
+   "id": "custom-widgets-sightwidget",
+   "level": 3
+  },
+  {
+   "id": "quiver-job-controls-sightquiversight",
+   "level": 2
+  },
+  {
+   "id": "surfaces-added-by-quiversight",
+   "level": 3
+  },
+  {
+   "id": "options-and-audit-actions",
+   "level": 3
+  },
+  {
+   "id": "plugins-custom-pages-and-sightui",
+   "level": 2
+  },
+  {
+   "id": "access-control-audit-logging-and-impersonation",
+   "level": 2
+  },
+  {
+   "id": "transactional-audit-logging",
+   "level": 3
+  },
+  {
+   "id": "impersonation",
+   "level": 3
+  },
+  {
+   "id": "panel-state-theming-and-tooling",
+   "level": 2
+  },
+  {
+   "id": "reference-panel-options",
+   "level": 2
+  }
+ ],
+ "ecosystem/tally": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "installation-and-module-layout",
+   "level": 2
+  },
+  {
+   "id": "core-concepts-githubcomfletchhqtally",
+   "level": 2
+  },
+  {
+   "id": "money-in-integer-minor-units",
+   "level": 3
+  },
+  {
+   "id": "polymorphic-billables",
+   "level": 3
+  },
+  {
+   "id": "catalog-dsl",
+   "level": 3
+  },
+  {
+   "id": "service-setup-state-machine-and-entitlements",
+   "level": 3
+  },
+  {
+   "id": "service-methods-by-group",
+   "level": 3
+  },
+  {
+   "id": "usage-metering-and-prepaid-credits",
+   "level": 2
+  },
+  {
+   "id": "usage-metering",
+   "level": 3
+  },
+  {
+   "id": "prepaid-credits-ledger",
+   "level": 3
+  },
+  {
+   "id": "payment-providers-tallystripe-and-tallypaddle",
+   "level": 2
+  },
+  {
+   "id": "stripe-githubcomfletchhqtallystripe",
+   "level": 3
+  },
+  {
+   "id": "paddle-billing-v2-githubcomfletchhqtallypaddle",
+   "level": 3
+  },
+  {
+   "id": "persistence-and-background-jobs-tallynock-and-tallyquiver",
+   "level": 2
+  },
+  {
+   "id": "nock-store-githubcomfletchhqtallynock",
+   "level": 3
+  },
+  {
+   "id": "quiver-jobs-githubcomfletchhqtallyquiver",
+   "level": 3
+  },
+  {
+   "id": "customer-billing-portal-tallyportal",
+   "level": 2
+  },
+  {
+   "id": "portal-types-and-modes",
+   "level": 3
+  },
+  {
+   "id": "sight-admin-plugin-tallysight",
+   "level": 2
+  },
+  {
+   "id": "testing-tallytallytest",
+   "level": 2
+  }
+ ],
+ "getting-started/installation": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "requirements",
+   "level": 2
+  },
+  {
+   "id": "installing-the-cli",
+   "level": 2
+  },
+  {
+   "id": "creating-a-new-project",
+   "level": 2
+  },
+  {
+   "id": "fletch-new-flags",
+   "level": 3
+  },
+  {
+   "id": "running-the-dev-server",
+   "level": 2
+  },
+  {
+   "id": "how-the-dev-loop-works",
+   "level": 3
+  },
+  {
+   "id": "fletch-dev-flags",
+   "level": 3
+  },
+  {
+   "id": "making-a-first-edit",
+   "level": 3
+  },
+  {
+   "id": "running-tests-and-static-checks",
+   "level": 2
+  },
+  {
+   "id": "building-a-static-binary",
+   "level": 2
+  },
+  {
+   "id": "fletch-build-flags",
+   "level": 3
+  },
+  {
+   "id": "upgrading-scaffold-files",
+   "level": 2
+  },
+  {
+   "id": "fletch-upgrade-flags",
+   "level": 3
+  },
+  {
+   "id": "offline-documentation",
+   "level": 2
+  }
+ ],
+ "getting-started/project-structure": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "directory-layout",
+   "level": 2
+  },
+  {
+   "id": "what-fletch-new-creates-vs-fletch-make",
+   "level": 3
+  },
+  {
+   "id": "the-fletchmodule-interface",
+   "level": 2
+  },
+  {
+   "id": "talking-between-modules",
+   "level": 3
+  },
+  {
+   "id": "module-schemas-schema-vs-schemago",
+   "level": 2
+  },
+  {
+   "id": "the-ui-directory",
+   "level": 2
+  },
+  {
+   "id": "static-checks-fletch-check",
+   "level": 2
+  },
+  {
+   "id": "code-generators-fletch-make",
+   "level": 2
+  },
+  {
+   "id": "core-generators",
+   "level": 3
+  },
+  {
+   "id": "ecosystem-generators",
+   "level": 3
+  },
+  {
+   "id": "offline-documentation",
+   "level": 2
+  }
+ ],
+ "getting-started/quickstart": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "creating-the-application",
+   "level": 2
+  },
+  {
+   "id": "scaffolding-the-tasks-module",
+   "level": 2
+  },
+  {
+   "id": "defining-the-table-schema",
+   "level": 2
+  },
+  {
+   "id": "generating-migrations-and-typed-query-code",
+   "level": 2
+  },
+  {
+   "id": "writing-the-store-and-service",
+   "level": 2
+  },
+  {
+   "id": "adding-typed-routes-and-handlers",
+   "level": 2
+  },
+  {
+   "id": "rendering-the-crest-view",
+   "level": 2
+  },
+  {
+   "id": "writing-a-module-test",
+   "level": 2
+  },
+  {
+   "id": "verifying-and-running-locally",
+   "level": 2
+  }
+ ],
+ "reference/api": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "core-fletch-githubcomfletchhqfletch-v030",
+   "level": 2
+  },
+  {
+   "id": "app--http",
+   "level": 3
+  },
+  {
+   "id": "templates--live-ui",
+   "level": 3
+  },
+  {
+   "id": "data--infrastructure",
+   "level": 3
+  },
+  {
+   "id": "auth--security",
+   "level": 3
+  },
+  {
+   "id": "observability--testing",
+   "level": 3
+  },
+  {
+   "id": "cli--ax",
+   "level": 3
+  },
+  {
+   "id": "ecosystem-modules-githubcomfletchhq",
+   "level": 2
+  },
+  {
+   "id": "sight-v030",
+   "level": 3
+  },
+  {
+   "id": "tally-v010",
+   "level": 3
+  },
+  {
+   "id": "ai-kit-v010",
+   "level": 3
+  },
+  {
+   "id": "domains-v010",
+   "level": 3
+  },
+  {
+   "id": "flags-v010",
+   "level": 3
+  },
+  {
+   "id": "search-v010",
+   "level": 3
+  },
+  {
+   "id": "pulse-v010",
+   "level": 3
+  },
+  {
+   "id": "offline-go-doc-and-fletch-docs",
+   "level": 2
+  }
+ ],
+ "tooling/cli-and-ax": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "project-lifecycle-commands",
+   "level": 2
+  },
+  {
+   "id": "scaffolding-with-fletch-new",
+   "level": 3
+  },
+  {
+   "id": "running-the-dev-server-with-fletch-dev",
+   "level": 3
+  },
+  {
+   "id": "building-upgrading-and-syncing-modules",
+   "level": 3
+  },
+  {
+   "id": "code-generation-and-scaffolding",
+   "level": 2
+  },
+  {
+   "id": "fletch-gen-and-fletch-gen-openapi",
+   "level": 3
+  },
+  {
+   "id": "scaffolding-parts-with-fletch-make",
+   "level": 3
+  },
+  {
+   "id": "core-generators",
+   "level": 4
+  },
+  {
+   "id": "ecosystem-generators",
+   "level": 4
+  },
+  {
+   "id": "data-runtime-and-utility-commands",
+   "level": 2
+  },
+  {
+   "id": "app-cli-runner",
+   "level": 2
+  },
+  {
+   "id": "static-checks-and-diagnostic-codes",
+   "level": 2
+  },
+  {
+   "id": "diagnostic-code-reference",
+   "level": 3
+  },
+  {
+   "id": "agent-experience-ax-and-mcp",
+   "level": 2
+  },
+  {
+   "id": "inspecting-the-app-with-fletch-ax-inspect",
+   "level": 3
+  },
+  {
+   "id": "running-the-mcp-server",
+   "level": 3
+  },
+  {
+   "id": "agent-skills",
+   "level": 2
+  },
+  {
+   "id": "initializing-and-syncing-with-fletch-ax-init-and-fletch-ax-sync",
+   "level": 3
+  },
+  {
+   "id": "detecting-skill-drift-w0516",
+   "level": 3
+  }
+ ],
+ "tooling/deployment": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "building-a-production-binary",
+   "level": 2
+  },
+  {
+   "id": "shipping-static-assets",
+   "level": 2
+  },
+  {
+   "id": "production-configuration-and-secrets",
+   "level": 2
+  },
+  {
+   "id": "running-database-migrations",
+   "level": 2
+  },
+  {
+   "id": "graceful-shutdown",
+   "level": 2
+  },
+  {
+   "id": "health-probes",
+   "level": 2
+  },
+  {
+   "id": "postgres-memory-queue-guard",
+   "level": 2
+  },
+  {
+   "id": "workers-and-multi-node-deployments",
+   "level": 2
+  },
+  {
+   "id": "containers-and-reverse-proxies",
+   "level": 2
+  },
+  {
+   "id": "multi-domain-deployments-and-tls",
+   "level": 2
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "deployment-environment-variables",
+   "level": 3
+  }
+ ],
+ "tooling/dev-dashboard": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "enabling-and-configuring-the-dashboard",
+   "level": 2
+  },
+  {
+   "id": "built-in-panels",
+   "level": 2
+  },
+  {
+   "id": "dumping-values-from-code",
+   "level": 2
+  },
+  {
+   "id": "request-timelines-query-insights-and-exceptions",
+   "level": 2
+  },
+  {
+   "id": "correlated-request-timelines",
+   "level": 3
+  },
+  {
+   "id": "query-insights-and-explain-plans",
+   "level": 3
+  },
+  {
+   "id": "grouped-exceptions",
+   "level": 3
+  },
+  {
+   "id": "telemetry-watchers",
+   "level": 2
+  },
+  {
+   "id": "custom-panels",
+   "level": 2
+  },
+  {
+   "id": "security-model",
+   "level": 2
+  },
+  {
+   "id": "local-https-and-test-dns",
+   "level": 2
+  },
+  {
+   "id": "mode-a-httpsapplocalhostport",
+   "level": 3
+  },
+  {
+   "id": "mode-b-httpsapptest-on-port-443",
+   "level": 3
+  },
+  {
+   "id": "local-tls-and-proxy-command-reference",
+   "level": 3
+  }
+ ],
+ "tooling/multi-node": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "shared-infrastructure",
+   "level": 2
+  },
+  {
+   "id": "postgres-and-read-replicas-nockpostgres",
+   "level": 3
+  },
+  {
+   "id": "shared-sessions-cache-and-storage",
+   "level": 3
+  },
+  {
+   "id": "distributed-pubsub",
+   "level": 3
+  },
+  {
+   "id": "distributed-jobs-quiverpostgres-quiversqs",
+   "level": 3
+  },
+  {
+   "id": "live-components-across-replicas",
+   "level": 2
+  },
+  {
+   "id": "sticky-sessions-and-failover-recovery",
+   "level": 3
+  },
+  {
+   "id": "ssepost-fallback",
+   "level": 3
+  },
+  {
+   "id": "deploy-gating-with-fletch-state-plan",
+   "level": 2
+  },
+  {
+   "id": "load-balancers-probes-and-graceful-rollouts",
+   "level": 2
+  },
+  {
+   "id": "reverse-proxies-and-trustedproxies",
+   "level": 3
+  },
+  {
+   "id": "health-probes-healthz-and-readyz",
+   "level": 3
+  },
+  {
+   "id": "graceful-draining-fletchrun",
+   "level": 3
+  },
+  {
+   "id": "migrations-across-replicas",
+   "level": 3
+  },
+  {
+   "id": "reference",
+   "level": 2
+  }
+ ],
+ "tooling/observability": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "configuration",
+   "level": 2
+  },
+  {
+   "id": "opentelemetry-tracing-and-trace-propagation",
+   "level": 2
+  },
+  {
+   "id": "correlated-spans-across-subsystems",
+   "level": 3
+  },
+  {
+   "id": "incoming-w3c-trace-context-and-aws-x-ray-propagation",
+   "level": 3
+  },
+  {
+   "id": "custom-fletchobservability-providers",
+   "level": 3
+  },
+  {
+   "id": "prometheus-metrics",
+   "level": 2
+  },
+  {
+   "id": "phi-and-sensitive-data-redaction",
+   "level": 2
+  },
+  {
+   "id": "wrapping-values-with-obssensitivet",
+   "level": 3
+  },
+  {
+   "id": "allowlist-log-filtering-with-obsnewredactinghandler",
+   "level": 3
+  },
+  {
+   "id": "redacting-errors-and-sql-queries-on-spans",
+   "level": 3
+  },
+  {
+   "id": "redacting-live-component-fields-fletchphi",
+   "level": 3
+  },
+  {
+   "id": "append-only-audit-trails-audit-and-auditpostgres",
+   "level": 2
+  },
+  {
+   "id": "wiring-fletchwithaudit",
+   "level": 3
+  },
+  {
+   "id": "durable-append-only-storage-auditpostgres",
+   "level": 3
+  },
+  {
+   "id": "testing-audited-code-with-auditmemoryrecorder",
+   "level": 3
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "observability-githubcomfletchhqfletchobs-and-fletch",
+   "level": 3
+  },
+  {
+   "id": "audit-githubcomfletchhqfletchaudit-auditpostgres-and-fletch",
+   "level": 3
+  }
+ ],
+ "tooling/security": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "security-headers-and-csp-nonces",
+   "level": 2
+  },
+  {
+   "id": "alpine-csp-build-vs-standard-alpine",
+   "level": 3
+  },
+  {
+   "id": "csrf-and-origin-protection",
+   "level": 2
+  },
+  {
+   "id": "trusted-proxies-and-forwarded-headers",
+   "level": 2
+  },
+  {
+   "id": "cors-and-signed-webhooks",
+   "level": 2
+  },
+  {
+   "id": "cross-origin-resource-sharing-routercors",
+   "level": 3
+  },
+  {
+   "id": "signed-webhooks-routerwebhook",
+   "level": 3
+  },
+  {
+   "id": "rate-limiting-routerratelimit",
+   "level": 2
+  },
+  {
+   "id": "sealed-tokens-and-signed-urls",
+   "level": 2
+  },
+  {
+   "id": "purpose-bound-encrypted-tokens-authseal",
+   "level": 3
+  },
+  {
+   "id": "expiring-signed-urls-authsignedurl",
+   "level": 3
+  },
+  {
+   "id": "authentication-context-and-static-checks",
+   "level": 2
+  },
+  {
+   "id": "live-session-hardening",
+   "level": 2
+  },
+  {
+   "id": "phi-redaction-and-audit-logging",
+   "level": 2
+  },
+  {
+   "id": "reference",
+   "level": 2
+  }
+ ],
+ "tooling/stability-and-benchmarks": [
+  {
+   "id": "techempower-benchmarks-v030",
+   "level": 2
+  },
+  {
+   "id": "throughput-reqs",
+   "level": 3
+  },
+  {
+   "id": "latency-p50--p99-ms",
+   "level": 3
+  },
+  {
+   "id": "what-drives-the-throughput",
+   "level": 3
+  },
+  {
+   "id": "methodology-and-hardware",
+   "level": 3
+  },
+  {
+   "id": "reproducing-locally",
+   "level": 3
+  },
+  {
+   "id": "api-stability-and-semantic-versioning",
+   "level": 2
+  },
+  {
+   "id": "frozen-core-contracts",
+   "level": 3
+  },
+  {
+   "id": "how-frozen-interfaces-evolve",
+   "level": 3
+  },
+  {
+   "id": "upgrade-policy-and-surfaces-outside-the-freeze",
+   "level": 3
+  }
+ ],
+ "tooling/testing": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "creating-a-test-harness",
+   "level": 2
+  },
+  {
+   "id": "harness-options-and-exposed-fakes",
+   "level": 3
+  },
+  {
+   "id": "testing-with-sqlite",
+   "level": 2
+  },
+  {
+   "id": "direct-nock-unit-tests-with-sqlitememoryt",
+   "level": 3
+  },
+  {
+   "id": "fast-sqlite-template-cloning",
+   "level": 3
+  },
+  {
+   "id": "isolated-postgres-tests",
+   "level": 2
+  },
+  {
+   "id": "http-requests-uploads-and-browser-flows",
+   "level": 2
+  },
+  {
+   "id": "testing-live-components-without-a-browser",
+   "level": 2
+  },
+  {
+   "id": "virtual-clocks-background-jobs-and-mail",
+   "level": 2
+  },
+  {
+   "id": "running-tests-and-evals-with-fletch-test",
+   "level": 2
+  },
+  {
+   "id": "provider-contract-test-suites",
+   "level": 2
+  }
+ ],
+ "web/alpine-and-live": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "setup-in-a-fletch-app",
+   "level": 2
+  },
+  {
+   "id": "1-configure-fletchnew",
+   "level": 3
+  },
+  {
+   "id": "2-register-the-crest-plugin",
+   "level": 3
+  },
+  {
+   "id": "3-render-falpine--in-your-layout",
+   "level": 3
+  },
+  {
+   "id": "csp-build-vs-standard-build",
+   "level": 2
+  },
+  {
+   "id": "writing-components-for-alpinejscsp",
+   "level": 3
+  },
+  {
+   "id": "opting-into-alpinestandard-and-per-layout-selection",
+   "level": 3
+  },
+  {
+   "id": "the-fletch-bridge-api",
+   "level": 2
+  },
+  {
+   "id": "calling-server-handlers-and-pre-connect-queueing",
+   "level": 3
+  },
+  {
+   "id": "listening-to-pushevent-from-go",
+   "level": 3
+  },
+  {
+   "id": "entangling-live-signals-with-fletchsignal",
+   "level": 3
+  },
+  {
+   "id": "dom-patch-lifecycle-and-ownership",
+   "level": 2
+  },
+  {
+   "id": "crest-attribute-parity-and-w0313",
+   "level": 2
+  },
+  {
+   "id": "live-validation-with-fletchprecognition",
+   "level": 2
+  },
+  {
+   "id": "configuration-attributes",
+   "level": 3
+  },
+  {
+   "id": "component-state-and-methods",
+   "level": 3
+  },
+  {
+   "id": "standalone-usage-without-the-fletch-meta-module",
+   "level": 2
+  }
+ ],
+ "web/assets-and-images": [
+  {
+   "id": "choosing-a-javascript-pipeline",
+   "level": 2
+  },
+  {
+   "id": "tier-1-zero-node-assetspipeline-and-tailwind-v4",
+   "level": 2
+  },
+  {
+   "id": "building-assets-with-the-cli",
+   "level": 3
+  },
+  {
+   "id": "configuring-assetspipeline-in-go",
+   "level": 3
+  },
+  {
+   "id": "tier-2-native-es-module-import-maps",
+   "level": 2
+  },
+  {
+   "id": "tier-3-opt-in-vite",
+   "level": 2
+  },
+  {
+   "id": "per-host-asset-bundles-with-fletchsiteassets",
+   "level": 2
+  },
+  {
+   "id": "image-processing-images-and-fimg",
+   "level": 2
+  },
+  {
+   "id": "defining-shared-presets",
+   "level": 3
+  },
+  {
+   "id": "configuring-imagesnew",
+   "level": 3
+  },
+  {
+   "id": "image-references-and-fimg",
+   "level": 3
+  },
+  {
+   "id": "hosted-image-cdns",
+   "level": 3
+  },
+  {
+   "id": "optional-swap-modules-imagesprewarm-and-imagesvips",
+   "level": 2
+  },
+  {
+   "id": "background-variant-prewarming-imagesprewarm",
+   "level": 3
+  },
+  {
+   "id": "optional-libvips-processor-imagesvips",
+   "level": 3
+  },
+  {
+   "id": "inspecting-asset-and-image-configuration",
+   "level": 2
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "assetspipeline-options-and-transformers",
+   "level": 3
+  },
+  {
+   "id": "assets-vs-assetspipeline-vite-options",
+   "level": 3
+  },
+  {
+   "id": "imagesnew-options",
+   "level": 3
+  }
+ ],
+ "web/crest-plugins": [
+  {
+   "id": "built-in-elements",
+   "level": 2
+  },
+  {
+   "id": "ficon-elementsicon",
+   "level": 3
+  },
+  {
+   "id": "fimg-elementsimg",
+   "level": 3
+  },
+  {
+   "id": "fmarkdown-elementsmarkdown",
+   "level": 3
+  },
+  {
+   "id": "fcsrf--elementscsrf",
+   "level": 3
+  },
+  {
+   "id": "falpine--elementsalpine",
+   "level": 3
+  },
+  {
+   "id": "registering-elements-with-fletchpluginsgo",
+   "level": 2
+  },
+  {
+   "id": "writing-a-custom-elementplugin",
+   "level": 2
+  },
+  {
+   "id": "declaring-elementspec",
+   "level": 3
+  },
+  {
+   "id": "buildcontext-assetsink-and-buildcache",
+   "level": 3
+  },
+  {
+   "id": "diagnostics-and-determinism-checks",
+   "level": 2
+  },
+  {
+   "id": "inspecting-registered-elements",
+   "level": 2
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "pluginelementspec-fields",
+   "level": 3
+  },
+  {
+   "id": "standard-library-helpers-in-crestplugin",
+   "level": 3
+  }
+ ],
+ "web/crest-templates": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "component-structs-and-generated-go-code",
+   "level": 2
+  },
+  {
+   "id": "overriding-the-struct-or-receiver-name",
+   "level": 3
+  },
+  {
+   "id": "expressions-attributes-and-escaping",
+   "level": 2
+  },
+  {
+   "id": "rendering-unescaped-html",
+   "level": 3
+  },
+  {
+   "id": "control-flow",
+   "level": 2
+  },
+  {
+   "id": "conditionals",
+   "level": 3
+  },
+  {
+   "id": "loops-and-row-keys",
+   "level": 3
+  },
+  {
+   "id": "components-layouts-and-slots",
+   "level": 2
+  },
+  {
+   "id": "application-layouts-and-named-slots",
+   "level": 3
+  },
+  {
+   "id": "built-in-f-elements",
+   "level": 2
+  },
+  {
+   "id": "dynamic-props-on-ficon",
+   "level": 3
+  },
+  {
+   "id": "live-attributes-in-crest",
+   "level": 2
+  },
+  {
+   "id": "delegated-events-and-modifiers",
+   "level": 3
+  },
+  {
+   "id": "alpinejs-attribute-pass-through",
+   "level": 2
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "core-go-api-githubcomfletchhqfletchcrest",
+   "level": 3
+  },
+  {
+   "id": "compiler-diagnostics-fletch-gen-and-fletch-check",
+   "level": 3
+  }
+ ],
+ "web/emails-and-mailers": [
+  {
+   "id": "configuring-a-mailer",
+   "level": 2
+  },
+  {
+   "id": "crest-email-templates-in-uiemails",
+   "level": 2
+  },
+  {
+   "id": "building-messages-and-attachments",
+   "level": 2
+  },
+  {
+   "id": "delivery-errors-and-safe-retries",
+   "level": 2
+  },
+  {
+   "id": "local-preview-and-testing",
+   "level": 2
+  },
+  {
+   "id": "in-memory-mailoutbox",
+   "level": 3
+  },
+  {
+   "id": "dev-dashboard-mail-tab",
+   "level": 3
+  },
+  {
+   "id": "contract-tests-for-custom-mailers",
+   "level": 3
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "mail-providers",
+   "level": 3
+  },
+  {
+   "id": "outboxmailer-methods",
+   "level": 3
+  }
+ ],
+ "web/fast-server": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "configuration",
+   "level": 2
+  },
+  {
+   "id": "core-concepts",
+   "level": 2
+  },
+  {
+   "id": "choosing-between-httpengine-and-nethttp",
+   "level": 3
+  },
+  {
+   "id": "how-the-fast-path-and-fallback-work",
+   "level": 3
+  },
+  {
+   "id": "inline-routes-routerinline",
+   "level": 3
+  },
+  {
+   "id": "common-tasks",
+   "level": 2
+  },
+  {
+   "id": "wiring-a-fletch-app-into-a-custom-httpengineserver",
+   "level": 3
+  },
+  {
+   "id": "using-httpengine-standalone-without-fletch",
+   "level": 3
+  },
+  {
+   "id": "pairing-with-generated-json-serializers",
+   "level": 3
+  },
+  {
+   "id": "advanced-usage",
+   "level": 2
+  },
+  {
+   "id": "multi-process-prefork-on-linux",
+   "level": 3
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "fletch-and-router-integration",
+   "level": 3
+  },
+  {
+   "id": "httpengine-server-api",
+   "level": 3
+  },
+  {
+   "id": "httpengine-options",
+   "level": 3
+  }
+ ],
+ "web/forms-and-uploads": [
+  {
+   "id": "registering-page-and-form-routes",
+   "level": 2
+  },
+  {
+   "id": "binding-inputs-to-structs",
+   "level": 2
+  },
+  {
+   "id": "trimming-whitespace",
+   "level": 3
+  },
+  {
+   "id": "blank-html-inputs-and-checkboxes",
+   "level": 3
+  },
+  {
+   "id": "composing-inputs-with-embedded-structs",
+   "level": 3
+  },
+  {
+   "id": "validation-and-routerformerrors",
+   "level": 2
+  },
+  {
+   "id": "csrf-protection",
+   "level": 2
+  },
+  {
+   "id": "multipart-file-uploads",
+   "level": 2
+  },
+  {
+   "id": "controlling-the-upload-size-limit",
+   "level": 3
+  },
+  {
+   "id": "validating-and-storing-uploads-with-storagestore",
+   "level": 3
+  },
+  {
+   "id": "direct-browser-uploads-with-presigned-s3-urls",
+   "level": 2
+  },
+  {
+   "id": "precognition-validate-only-requests",
+   "level": 2
+  },
+  {
+   "id": "using-precognition-on-plain-httphandler-routes",
+   "level": 3
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "page-and-form-route-helpers",
+   "level": 3
+  },
+  {
+   "id": "binding-tags-and-validation-rules",
+   "level": 3
+  },
+  {
+   "id": "routerformerrors-methods",
+   "level": 3
+  },
+  {
+   "id": "precognition-helpers",
+   "level": 3
+  }
+ ],
+ "web/hosting": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "core-concepts",
+   "level": 2
+  },
+  {
+   "id": "host-patterns",
+   "level": 3
+  },
+  {
+   "id": "normalization-and-matching-precedence",
+   "level": 3
+  },
+  {
+   "id": "fallthrough-and-unknown-hosts",
+   "level": 3
+  },
+  {
+   "id": "reading-hosts-and-building-absolute-urls",
+   "level": 3
+  },
+  {
+   "id": "common-tasks",
+   "level": 2
+  },
+  {
+   "id": "trusting-proxy-headers",
+   "level": 3
+  },
+  {
+   "id": "serving-per-site-asset-bundles",
+   "level": 3
+  },
+  {
+   "id": "isolating-an-admin-panel-on-its-own-host",
+   "level": 3
+  },
+  {
+   "id": "protecting-live-views-and-sessions-across-hosts",
+   "level": 3
+  },
+  {
+   "id": "local-https-development-with-multiple-hosts",
+   "level": 3
+  },
+  {
+   "id": "inspecting-host-routes-and-running-checks",
+   "level": 3
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "router-options-and-helpers",
+   "level": 3
+  },
+  {
+   "id": "host-diagnostics-w0800w0804",
+   "level": 3
+  }
+ ],
+ "web/live-components": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "mounting-live-components",
+   "level": 2
+  },
+  {
+   "id": "component-lifecycle",
+   "level": 2
+  },
+  {
+   "id": "pushing-events-and-redirecting-from-go",
+   "level": 3
+  },
+  {
+   "id": "per-view-head-tags-and-embeddable-roots",
+   "level": 2
+  },
+  {
+   "id": "setting-head-metadata-with-head",
+   "level": 3
+  },
+  {
+   "id": "embeddable-live-roots",
+   "level": 3
+  },
+  {
+   "id": "signals",
+   "level": 2
+  },
+  {
+   "id": "client-interop-hooks-data-f-ignore-and-alpinejs",
+   "level": 2
+  },
+  {
+   "id": "client-side-go-islands-livewasm",
+   "level": 2
+  },
+  {
+   "id": "security-and-session-binding",
+   "level": 2
+  },
+  {
+   "id": "session-eviction-evictbinding",
+   "level": 3
+  },
+  {
+   "id": "pci-card-name-lint-w0314",
+   "level": 3
+  },
+  {
+   "id": "phi-redaction-in-live_state",
+   "level": 3
+  },
+  {
+   "id": "transport-shutdown-and-deploys",
+   "level": 2
+  },
+  {
+   "id": "checking-deploy-compatibility-with-fletch-state-plan",
+   "level": 3
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "handler-options-livenew-and-fletchmountlive",
+   "level": 3
+  },
+  {
+   "id": "wire-error-codes",
+   "level": 3
+  }
+ ],
+ "web/pdf": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "core-concepts",
+   "level": 2
+  },
+  {
+   "id": "creating-a-document",
+   "level": 3
+  },
+  {
+   "id": "text-headings-rules-and-spacing",
+   "level": 3
+  },
+  {
+   "id": "tables-that-break-across-pages",
+   "level": 3
+  },
+  {
+   "id": "rendering-bytes-or-streaming-to-an-iowriter",
+   "level": 3
+  },
+  {
+   "id": "common-tasks",
+   "level": 2
+  },
+  {
+   "id": "serving-a-pdf-from-a-fletch-handler",
+   "level": 3
+  },
+  {
+   "id": "attaching-a-generated-pdf-to-an-email",
+   "level": 3
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "document-options",
+   "level": 3
+  },
+  {
+   "id": "types-helpers-and-methods",
+   "level": 3
+  }
+ ],
+ "web/routing-and-auth": [
+  {
+   "id": "introduction",
+   "level": 2
+  },
+  {
+   "id": "router-basics",
+   "level": 2
+  },
+  {
+   "id": "group-root-routes",
+   "level": 3
+  },
+  {
+   "id": "multi-domain-and-fast-path-routing",
+   "level": 3
+  },
+  {
+   "id": "typed-routes",
+   "level": 2
+  },
+  {
+   "id": "html-pages-forms-and-render-context",
+   "level": 3
+  },
+  {
+   "id": "authorization-enforcement-and-mixins",
+   "level": 2
+  },
+  {
+   "id": "embedded-authorize-mixins",
+   "level": 3
+  },
+  {
+   "id": "error-mapping-and-5xx-reporting",
+   "level": 2
+  },
+  {
+   "id": "reporting-5xx-failures",
+   "level": 3
+  },
+  {
+   "id": "caching-negotiation-problem-json-and-sse",
+   "level": 2
+  },
+  {
+   "id": "middleware-and-edge-protection",
+   "level": 2
+  },
+  {
+   "id": "signed-webhooks-routerwebhook",
+   "level": 3
+  },
+  {
+   "id": "rate-limiting-routerratelimit",
+   "level": 3
+  },
+  {
+   "id": "security-headers-cors-proxies-and-access-logs",
+   "level": 3
+  },
+  {
+   "id": "authentication-sessions-and-passwords",
+   "level": 2
+  },
+  {
+   "id": "reading-the-current-user",
+   "level": 3
+  },
+  {
+   "id": "sessions-and-device-management",
+   "level": 3
+  },
+  {
+   "id": "passwords-and-login-throttling",
+   "level": 3
+  },
+  {
+   "id": "csrf-and-origin-protection",
+   "level": 3
+  },
+  {
+   "id": "sealed-tokens-and-signed-urls",
+   "level": 2
+  },
+  {
+   "id": "sealed-aead-tokens-authseal",
+   "level": 3
+  },
+  {
+   "id": "signed-urls-authsignedurl",
+   "level": 3
+  },
+  {
+   "id": "oidc-oauth-20-jwt-api-keys-and-rbac",
+   "level": 2
+  },
+  {
+   "id": "oidc-authoidc",
+   "level": 3
+  },
+  {
+   "id": "social-oauth-20-and-account-linking-authoauth",
+   "level": 3
+  },
+  {
+   "id": "jwt-authjwt",
+   "level": 3
+  },
+  {
+   "id": "api-keys-authapikey",
+   "level": 3
+  },
+  {
+   "id": "role-based-access-control-authrbac",
+   "level": 3
+  },
+  {
+   "id": "multi-factor-authentication",
+   "level": 2
+  },
+  {
+   "id": "totp-authtotp",
+   "level": 3
+  },
+  {
+   "id": "passkeys-authpasskey",
+   "level": 3
+  },
+  {
+   "id": "audited-impersonation",
+   "level": 2
+  },
+  {
+   "id": "starter-auth-scaffold-fletch-make-auth",
+   "level": 2
+  },
+  {
+   "id": "reference",
+   "level": 2
+  },
+  {
+   "id": "router-methods-and-typed-helpers",
+   "level": 3
+  },
+  {
+   "id": "diagnostics-fletch-check",
+   "level": 3
+  }
+ ]
+}

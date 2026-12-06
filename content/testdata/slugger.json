@@ -1,0 +1,86 @@
+{
+ "slug": [
+  [
+   "Hello World",
+   "hello-world"
+  ],
+  [
+   "Connection pools (data/postgres)",
+   "connection-pools-datapostgres"
+  ],
+  [
+   "`fletch db` CLI commands",
+   "fletch-db-cli-commands"
+  ],
+  [
+   "Café & Crème",
+   "café--crème"
+  ],
+  [
+   "日本語 テスト",
+   "日本語-テスト"
+  ],
+  [
+   "emoji 🚀 rocket",
+   "emoji--rocket"
+  ],
+  [
+   "a--b  c",
+   "a--b--c"
+  ],
+  [
+   "Ünïcödé_under-score",
+   "ünïcödé_under-score"
+  ],
+  [
+   "x.y/z:w",
+   "xyzw"
+  ],
+  [
+   "Tab\there",
+   "tabhere"
+  ],
+  [
+   "İstanbul",
+   "i̇stanbul"
+  ],
+  [
+   "ǅemal",
+   "ǆemal"
+  ]
+ ],
+ "sequence": [
+  [
+   "Options",
+   "options"
+  ],
+  [
+   "Options",
+   "options-1"
+  ],
+  [
+   "Options-1",
+   "options-1-1"
+  ],
+  [
+   "Options",
+   "options-2"
+  ],
+  [
+   "Café & Crème",
+   "café--crème"
+  ],
+  [
+   "café  crème",
+   "café--crème-1"
+  ],
+  [
+   "Hello World!",
+   "hello-world"
+  ],
+  [
+   "hello-world",
+   "hello-world-1"
+  ]
+ ]
+}
