@@ -1,0 +1,16 @@
+[
+  {
+    "code": "S005",
+    "severity": "error",
+    "path": "/",
+    "message": "broken link to /img/none.png (GET answered 404)",
+    "hint": "Fix the URL, add the page, or list it with static.Page"
+  },
+  {
+    "code": "S005",
+    "severity": "error",
+    "path": "/",
+    "message": "broken link to /missing (GET answered 404)",
+    "hint": "Fix the URL, add the page, or list it with static.Page"
+  }
+]

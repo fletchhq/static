@@ -1,0 +1,18 @@
+[
+  {
+    "code": "S015",
+    "severity": "info",
+    "path": "/api/status",
+    "route": "status /api/status",
+    "message": "json route /api/status has no file extension and was skipped; static hosts pick Content-Type by extension",
+    "hint": "Give the route a path with an extension, such as /api/status.json"
+  },
+  {
+    "code": "S015",
+    "severity": "warning",
+    "path": "/feed.xml",
+    "route": "/feed.xml",
+    "message": "GET /feed.xml answered text/plain, but hosts serve .xml as application/xml",
+    "hint": "Match the route's extension to its Content-Type"
+  }
+]

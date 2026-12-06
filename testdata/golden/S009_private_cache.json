@@ -1,0 +1,10 @@
+[
+  {
+    "code": "S009",
+    "severity": "warning",
+    "path": "/",
+    "route": "/",
+    "message": "GET / looks per-user (Cache-Control: private, no-store, Vary: Cookie)",
+    "hint": "A static file is the same for everyone; check the page does not depend on the session"
+  }
+]

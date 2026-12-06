@@ -1,0 +1,8 @@
+[
+  {
+    "code": "S012",
+    "severity": "error",
+    "message": "2002 static redirects; cloudflare allows 2000",
+    "hint": "Collapse rules with a splat, or move redirects into the app"
+  }
+]

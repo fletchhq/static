@@ -1,0 +1,18 @@
+[
+  {
+    "code": "S011",
+    "severity": "error",
+    "path": "/about",
+    "route": "/about",
+    "message": "/About and /about both write about.html",
+    "hint": "Rename one of the routes, or Exclude one; case-insensitive file systems see these as the same file"
+  },
+  {
+    "code": "S011",
+    "severity": "error",
+    "path": "/guide.html",
+    "route": "/guide.html",
+    "message": "/guide and /guide.html both write guide.html",
+    "hint": "Rename one of the routes, or Exclude one; case-insensitive file systems see these as the same file"
+  }
+]

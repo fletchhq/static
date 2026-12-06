@@ -1,0 +1,14 @@
+[
+  {
+    "code": "S012",
+    "severity": "warning",
+    "message": "public/_headers sets X-Frame-Options on /* to SAMEORIGIN, but the export sets DENY",
+    "hint": "The generated rule comes first and wins; remove the one in public/ to silence this"
+  },
+  {
+    "code": "S012",
+    "severity": "warning",
+    "message": "public/_redirects sends /docs to /docs/start 302, but the export sends it to /docs/intro 302",
+    "hint": "The generated rule comes first and wins; remove the one in public/ to silence this"
+  }
+]

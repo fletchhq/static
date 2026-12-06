@@ -1,0 +1,10 @@
+[
+  {
+    "code": "S003",
+    "severity": "error",
+    "path": "/",
+    "route": "/",
+    "message": "GET / sets cookie session; a static host cannot send it",
+    "hint": "Skip the cookie when static.Exporting(ctx) is true, or exclude the page"
+  }
+]

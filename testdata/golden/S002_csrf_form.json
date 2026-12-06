@@ -1,0 +1,10 @@
+[
+  {
+    "code": "S002",
+    "severity": "error",
+    "path": "/",
+    "route": "/",
+    "message": "form posting to /contact carries a CSRF token; no server will accept it",
+    "hint": "Post to a form service (Formspree and the like) or a separate API, or exclude the page"
+  }
+]

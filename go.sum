@@ -1,0 +1,8 @@
+github.com/fletchhq/fletch/ax v0.3.0 h1:ecIliguptFn4iepD+CPGovYxKMjSw754D0zhCItYq9Y=
+github.com/fletchhq/fletch/ax v0.3.0/go.mod h1:7xOoUiWJw5RJBciLRo69MDEpCyrS3c+Rea9G1WTGWtQ=
+github.com/fletchhq/fletch/cli v0.3.0 h1:qVmEf5qW6T5T+7MUkPLRX1mgsDniZShmXDPPbGaZjUU=
+github.com/fletchhq/fletch/cli v0.3.0/go.mod h1:oKSdSxPiTIwbD4B9hcK9fGmkFdAfKdbcF9MIAznCIQw=
+github.com/fletchhq/fletch/router v0.3.0 h1:LORa+g0vUU8aecL+w7fR70WehAlxNZgoz9r7dn265iw=
+github.com/fletchhq/fletch/router v0.3.0/go.mod h1:741qhuU2tA9kux8evSVqZT3/FQ4qCga8Ybh68tg8f64=
+golang.org/x/net v0.63.0 h1:HCoTmNh9EpD1PpK8gBNFY4gcTY4N+KQEO8ylfIKqFJ0=
+golang.org/x/net v0.63.0/go.mod h1:15JLg3IX1bLjHK264EZQEbIpTiR/KVLuo9CTRWd0pig=

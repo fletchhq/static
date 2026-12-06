@@ -1,0 +1,10 @@
+[
+  {
+    "code": "S006",
+    "severity": "warning",
+    "path": "/",
+    "route": "/",
+    "message": "index.html differs between two renders: line 1: \"\u003c!doctype html\u003e\u003chtml lang=\\\"en\\\"\u003e\u003chead\u003e\u003cmeta charset=\\\"utf-8\\\"\u003e\u003ctitle\u003et\u003c/title\u003e\u003cscript\u003edocument.documentElement.dataset.theme=\\\"dark\\\"\u003c/script\u003e\u003c/head\u003e\u003cbody\u003erender 1\u003c/body\u003e\u003c/html\u003e\" vs \"\u003c!doctype html\u003e\u003chtml lang=\\\"en\\\"\u003e\u003chead\u003e\u003cmeta charset=\\\"utf-8\\\"\u003e\u003ctitle\u003et\u003c/title\u003e\u003cscript\u003edocument.documentElement.dataset.theme=\\\"dark\\\"\u003c/script\u003e\u003c/head\u003e\u003cbody\u003erender 2\u003c/body\u003e\u003c/html\u003e\"",
+    "hint": "Remove time.Now, random IDs or map order from the page, or inject a fixed clock"
+  }
+]

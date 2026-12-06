@@ -1,0 +1,16 @@
+[
+  {
+    "code": "S005",
+    "severity": "error",
+    "path": "/",
+    "message": "link to /#self: / has no element with id \"self\"",
+    "hint": "Fix the fragment, or add the id to the target page"
+  },
+  {
+    "code": "S005",
+    "severity": "error",
+    "path": "/",
+    "message": "link to /about#nope: /about has no element with id \"nope\"",
+    "hint": "Fix the fragment, or add the id to the target page"
+  }
+]

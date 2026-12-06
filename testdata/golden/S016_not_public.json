@@ -1,0 +1,25 @@
+[
+  {
+    "code": "S016",
+    "severity": "error",
+    "path": "/",
+    "route": "account /account",
+    "message": "/ links to /account, which runs static_test.(*privIn).Authorize",
+    "hint": "Link only to public pages from a static site"
+  },
+  {
+    "code": "S016",
+    "severity": "error",
+    "path": "/",
+    "message": "/ links to /admin/users, which static.Exclude leaves out",
+    "hint": "Remove the link, or stop excluding the page"
+  },
+  {
+    "code": "S016",
+    "severity": "error",
+    "path": "/billing",
+    "route": "billing /billing",
+    "message": "route billing /billing runs static_test.(*privIn).Authorize, so /billing needs a signed-in user",
+    "hint": "Embed router.Public in the route's input if the page is public, or stop exporting it"
+  }
+]

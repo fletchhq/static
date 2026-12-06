@@ -1,0 +1,10 @@
+[
+  {
+    "code": "S001",
+    "severity": "error",
+    "path": "/",
+    "route": "/",
+    "message": "/ renders a Live root (data-f-live), which needs a server",
+    "hint": "Exclude the page, or render it without Live when static.Exporting(ctx) is true"
+  }
+]

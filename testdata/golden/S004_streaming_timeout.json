@@ -1,0 +1,10 @@
+[
+  {
+    "code": "S004",
+    "severity": "error",
+    "path": "/events",
+    "route": "/events",
+    "message": "GET /events: render did not finish within 50ms (a streaming route?)",
+    "hint": "Exclude the route, or make it answer without streaming"
+  }
+]

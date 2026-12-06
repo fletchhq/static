@@ -1,0 +1,10 @@
+[
+  {
+    "code": "S001",
+    "severity": "error",
+    "path": "/counter",
+    "route": "counter /counter",
+    "message": "Live route /counter needs a server and cannot be exported",
+    "hint": "Exclude it with static.Exclude, or serve it from a Fletch server (hybrid mode)"
+  }
+]

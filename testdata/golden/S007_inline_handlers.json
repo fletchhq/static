@@ -1,0 +1,18 @@
+[
+  {
+    "code": "S007",
+    "severity": "error",
+    "path": "/",
+    "route": "/",
+    "message": "inline event handler onclick= on \u003cbutton\u003e is blocked by the hashed CSP",
+    "hint": "Move the handler to a script with addEventListener, or use Alpine's CSP build"
+  },
+  {
+    "code": "S007",
+    "severity": "error",
+    "path": "/",
+    "route": "/",
+    "message": "style= attribute on \u003cp\u003e is blocked by the hashed CSP",
+    "hint": "Move the declarations to a class in a stylesheet"
+  }
+]

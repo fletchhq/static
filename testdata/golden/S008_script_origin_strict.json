@@ -1,0 +1,10 @@
+[
+  {
+    "code": "S008",
+    "severity": "error",
+    "path": "/",
+    "route": "/",
+    "message": "cross-origin script https://cloud.umami.is/script.js was allowed only by the nonce",
+    "hint": "Add https://cloud.umami.is to script-src in secure.Config, or drop static.CSPStrict"
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "code": "S004",
+    "severity": "error",
+    "path": "/broken",
+    "route": "/broken",
+    "message": "GET /broken answered 500: database is down",
+    "hint": "Fix the handler, or leave the path out with static.Exclude"
+  }
+]

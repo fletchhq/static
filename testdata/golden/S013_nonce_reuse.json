@@ -1,0 +1,10 @@
+[
+  {
+    "code": "S013",
+    "severity": "error",
+    "path": "/",
+    "route": "/",
+    "message": "the CSP nonce appears outside a nonce attribute, so a hash cannot replace it",
+    "hint": "Do not copy secure.Nonce(ctx) into scripts or data; use static.Exporting(ctx) to skip it"
+  }
+]

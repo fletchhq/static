@@ -1,0 +1,9 @@
+[
+  {
+    "code": "S004",
+    "severity": "error",
+    "path": "/__fletch_static_404__",
+    "message": "404 probe /__fletch_static_404__ answered 200; a catch-all route serves every path",
+    "hint": "Name the not-found page with static.NotFound(path)"
+  }
+]

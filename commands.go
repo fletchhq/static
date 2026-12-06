@@ -1,0 +1,281 @@
+package static
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"io/fs"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/fletchhq/fletch/ax"
+	"github.com/fletchhq/fletch/cli"
+)
+
+// LastExportFile is where the export command keeps a copy of its Report,
+// outside the output directory, for the dev dashboard and agents.
+const LastExportFile = ".fletch/static/last-export.json"
+
+// Commands returns the export and preview commands, for app.Command.
+func (s *Site) Commands() []cli.Command {
+	return []cli.Command{s.exportCommand(), s.previewCommand()}
+}
+
+func (s *Site) exportCommand() cli.Command {
+	return cli.Command{
+		Name:    "export",
+		Summary: "Render the site to static files for a host",
+		Usage:   "export [--out dist] [--target cloudflare|plain] [--url URL] [--verify] [--json]",
+		BuiltIn: true,
+		Flags: func(fs *flag.FlagSet) {
+			fs.String("out", "dist", "output directory")
+			fs.String("target", "cloudflare", "host to export for: cloudflare or plain")
+			fs.String("url", "", "public site URL (default: static.URL, then APP_URL)")
+			fs.String("base", "", "path prefix the site is served under, such as /repo")
+			fs.String("host", "", "also export the routes of this Host group, and send it as the Host")
+			fs.Bool("drafts", false, "include drafts (static.Drafts(ctx) is true)")
+			fs.Bool("noindex", false, "write Disallow robots.txt and X-Robots-Tag: noindex (preview deploys)")
+			fs.Bool("verify", false, "render twice and report differences (S006)")
+			fs.String("allow", "", "comma-separated codes whose errors do not fail the export, such as S007,S009")
+			fs.Bool("json", false, "print the report as JSON")
+			fs.Bool("dry-run", false, "render and check, but write nothing")
+			fs.Duration("page-timeout", 30*time.Second, "longest time one page may render")
+			fs.Bool("write-config", false, "create wrangler.jsonc with the assets block if it does not exist")
+			fs.Bool("serve", false, "preview the export after writing it")
+			fs.Int("port", 4321, "preview port (with --serve)")
+		},
+		Run: s.runExport,
+	}
+}
+
+func (s *Site) runExport(ctx context.Context, c *cli.Context) error {
+	t, err := TargetByName(c.String("target"))
+	if err != nil {
+		return fmt.Errorf("%w: %v", cli.ErrUsage, err)
+	}
+	var allow []string
+	for a := range strings.SplitSeq(c.String("allow"), ",") {
+		if a = strings.TrimSpace(a); a != "" {
+			allow = append(allow, strings.ToUpper(a))
+		}
+	}
+	jsonOut := c.Bool("json")
+	o := ExportOptions{
+		Out: c.String("out"), Target: t, URL: c.String("url"), Base: c.String("base"), Host: c.String("host"),
+		Drafts: c.Bool("drafts"), NoIndex: c.Bool("noindex"), Verify: c.Bool("verify"), Allow: allow,
+		DryRun: c.Bool("dry-run"), PageTimeout: c.Duration("page-timeout"),
+	}
+	rep, err := s.Export(ctx, o)
+	if rep == nil {
+		return err
+	}
+	if werr := writeLastExport(rep); werr != nil {
+		rep.Notes = append(rep.Notes, "could not write "+LastExportFile+": "+werr.Error())
+	}
+	if jsonOut {
+		enc := json.NewEncoder(c.Stdout)
+		enc.SetIndent("", "  ")
+		if eerr := enc.Encode(rep); eerr != nil {
+			return eerr
+		}
+	} else {
+		printReport(c.Stdout, rep)
+	}
+	if err != nil {
+		if errors.Is(err, ErrExport) {
+			return cli.Exit(1)
+		}
+		return err
+	}
+
+	if t.Name() == "cloudflare" && !o.DryRun {
+		if err := s.wranglerStep(c, o.Out, jsonOut); err != nil {
+			return err
+		}
+	}
+	if c.Bool("serve") && !o.DryRun {
+		return servePreview(ctx, c.Stdout, o.Out, PreviewOptions{Target: t.Name(), Base: rep.Base, Slash: s.cfg.slash}, c.Int("port"), jsonOut)
+	}
+	return nil
+}
+
+func (s *Site) wranglerStep(c *cli.Context, out string, jsonOut bool) error {
+	st := cli.StyleFor(c.Stdout)
+	if !c.Bool("write-config") {
+		if !jsonOut {
+			if _, err := os.Stat("wrangler.jsonc"); err != nil {
+				fmt.Fprintf(c.Stdout, "\n  %s\n%s\n", st.Dim("wrangler.jsonc assets block (or run with --write-config):"), WranglerAssets(out, s.cfg.slash))
+			}
+		}
+		return nil
+	}
+	wd, err := os.Getwd()
+	if err != nil {
+		return err
+	}
+	file, created, err := WriteWranglerConfig(wd, workerName(filepath.Base(wd)), time.Now().Format(time.DateOnly), out, s.cfg.slash)
+	if err != nil {
+		return err
+	}
+	if !jsonOut {
+		if created {
+			fmt.Fprintf(c.Stdout, "  %s %s\n", st.Green("created"), file)
+		} else {
+			fmt.Fprintf(c.Stdout, "  %s %s exists; not overwritten\n", st.Dim("kept"), file)
+		}
+	}
+	return nil
+}
+
+func workerName(dir string) string {
+	var b strings.Builder
+	for _, r := range strings.ToLower(dir) {
+		switch {
+		case r >= 'a' && r <= 'z', r >= '0' && r <= '9':
+			b.WriteRune(r)
+		default:
+			b.WriteByte('-')
+		}
+	}
+	return cmpOr(strings.Trim(b.String(), "-"), "site")
+}
+
+func writeLastExport(rep *Report) error {
+	if err := os.MkdirAll(filepath.Dir(LastExportFile), 0o755); err != nil {
+		return err
+	}
+	b, err := json.MarshalIndent(rep, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(LastExportFile, append(b, '\n'), 0o644)
+}
+
+func printReport(w io.Writer, rep *Report) {
+	st := cli.StyleFor(w)
+	pages, rules := len(rep.Pages), len(rep.Headers)
+	verb := "exported"
+	if rep.DryRun {
+		verb = "checked"
+	}
+	fmt.Fprintf(w, "\n  %s %s %s\n", st.Bold(st.Magenta("fletch static")), st.Dim(rep.Target), st.Dim("→ "+rep.Out))
+	fmt.Fprintf(w, "  %s %d pages · %d files · %d redirects · %d header rules · CSP %s · %s\n",
+		verb, pages, len(rep.Files), len(rep.Redirects), rules, rep.CSP, strconv.FormatFloat(rep.Timings.TotalMS, 'f', 0, 64)+"ms")
+	for _, d := range rep.Diagnostics {
+		sev := string(d.Severity)
+		switch {
+		case d.Allowed:
+			sev = st.Yellow("allowed")
+		case d.Severity == ax.SeverityError:
+			sev = st.Red(sev)
+		case d.Severity == ax.SeverityWarning:
+			sev = st.Yellow(sev)
+		default:
+			sev = st.Cyan(sev)
+		}
+		where := d.Path
+		if d.File != "" {
+			where = d.File
+			if d.Line > 0 {
+				where += ":" + strconv.Itoa(d.Line)
+			}
+		}
+		fmt.Fprintf(w, "  %s %s %s %s\n", sev, st.Bold(d.Code), where, d.Message)
+		if d.Hint != "" {
+			fmt.Fprintf(w, "      %s\n", st.Dim(d.Hint))
+		}
+	}
+	for _, n := range rep.Notes {
+		fmt.Fprintf(w, "  %s %s\n", st.Dim("note"), n)
+	}
+	if n := rep.errorCount(); n > 0 {
+		fmt.Fprintf(w, "  %s %d error(s); %s was not changed\n", st.Red("✗"), n, rep.Out)
+	}
+}
+
+func (s *Site) previewCommand() cli.Command {
+	return cli.Command{
+		Name:    "preview",
+		Summary: "Serve an export with the host's redirect, header and 404 rules",
+		Usage:   "preview [--target cloudflare|plain] [--port 4321] [--base /repo] [--json] [dir]",
+		BuiltIn: true,
+		Flags: func(fs *flag.FlagSet) {
+			fs.String("target", "cloudflare", "host to emulate: cloudflare or plain")
+			fs.Int("port", 4321, "port to listen on (the next free one if taken)")
+			fs.String("base", "", "path prefix the site is served under")
+			fs.Bool("json", false, "print the address as JSON")
+		},
+		Run: func(ctx context.Context, c *cli.Context) error {
+			dir := cmpOr(c.Arg(0), "dist")
+			if st, err := os.Stat(dir); err != nil || !st.IsDir() {
+				return fmt.Errorf("static: %s is not a directory; run export first", dir)
+			}
+			fsys := os.DirFS(dir)
+			return servePreview(ctx, c.Stdout, dir, PreviewOptions{Target: c.String("target"), Base: c.String("base"), Slash: inferSlash(fsys)}, c.Int("port"), c.Bool("json"))
+		},
+	}
+}
+
+// inferSlash guesses the slash policy of an existing export from its layout.
+func inferSlash(fsys fs.FS) SlashPolicy {
+	flat, dirs := 0, 0
+	err := fs.WalkDir(fsys, ".", func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || !strings.HasSuffix(p, ".html") || p == "index.html" || p == "404.html" {
+			return nil
+		}
+		if strings.HasSuffix(p, "/index.html") {
+			dirs++
+		} else {
+			flat++
+		}
+		return nil
+	})
+	if err == nil && dirs > flat {
+		return Always
+	}
+	return Never
+}
+
+func servePreview(ctx context.Context, w io.Writer, dir string, o PreviewOptions, port int, jsonOut bool) error {
+	h, err := Preview(os.DirFS(dir), o)
+	if err != nil {
+		return err
+	}
+	ln, err := cli.ListenFree("127.0.0.1:" + strconv.Itoa(port))
+	if err != nil {
+		return err
+	}
+	u, _ := cli.LocalURL(ln.Addr().String())
+	u = strings.TrimSuffix(u, "/") + normalizeBase(o.Base) + "/"
+	target := cmpOr(o.Target, "cloudflare")
+	if jsonOut {
+		if err := json.NewEncoder(w).Encode(map[string]string{"url": u, "target": target, "dir": dir}); err != nil {
+			ln.Close()
+			return err
+		}
+	} else {
+		st := cli.StyleFor(w)
+		fmt.Fprintf(w, "\n  %s %s\n\n  %s  %s  %s\n  %s  %s\n\n", st.Bold(st.Magenta("fletch static preview")), st.Dim(target),
+			st.Green("➜"), st.Bold("Local:"), st.Cyan(u), " ", st.Dim("Serving "+dir+" with "+target+" rules · Ctrl+C to stop"))
+	}
+	srv := &http.Server{Handler: h, ReadHeaderTimeout: 10 * time.Second}
+	go func() {
+		<-ctx.Done()
+		sctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		if err := srv.Shutdown(sctx); err != nil {
+			srv.Close()
+		}
+	}()
+	if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return nil
+}

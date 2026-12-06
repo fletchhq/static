@@ -1,0 +1,10 @@
+[
+  {
+    "code": "S008",
+    "severity": "info",
+    "path": "/",
+    "route": "/",
+    "message": "added https://cloud.umami.is to script-src for https://cloud.umami.is/script.js",
+    "hint": "List https://cloud.umami.is in secure.Config to make this explicit"
+  }
+]

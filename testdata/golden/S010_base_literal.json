@@ -1,0 +1,10 @@
+[
+  {
+    "code": "S010",
+    "severity": "warning",
+    "path": "/",
+    "route": "/",
+    "message": "inline script holds root-relative URL /api/data.json, which the base path rewrite cannot reach",
+    "hint": "Build the URL with static.BasePath(ctx)"
+  }
+]
