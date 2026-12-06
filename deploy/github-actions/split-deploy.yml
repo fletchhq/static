@@ -1,0 +1,79 @@
+# Split deploy: backend first, prove it serves this build, then the static site.
+#
+# Copy to .github/workflows/deploy.yml in an app whose static site declares
+# static.Backend. The backend runs on hosts managed by Ship (ship.yml in the
+# repository); the static site goes to Cloudflare Workers Static Assets,
+# with the generated fletch-proxy.js Worker when the site uses static.Proxy().
+#
+# Secrets:
+#   SHIP_SSH_KEY           SSH key Ship uses to reach the hosts
+#   CLOUDFLARE_API_TOKEN   token with Workers Scripts: Edit
+#   CLOUDFLARE_ACCOUNT_ID  the account that owns the Worker
+#
+# A failed step stops the deploy before the static site changes, so
+# visitors never get shells the running backend cannot serve.
+name: Deploy (split)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  CGO_ENABLED: "0"
+  # One build id for the backend and the export, so verify-backend can
+  # compare them (S032).
+  FLETCH_BUILD_ID: ${{ github.sha }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Install Ship
+        run: go install github.com/watzon/ship/cmd/ship@v0.8.0
+      - name: SSH key for Ship
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SHIP_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+        env:
+          SHIP_SSH_KEY: ${{ secrets.SHIP_SSH_KEY }}
+
+      # 1. The backend. Ship passes FLETCH_BUILD_ID through when ship.yml
+      #    lists it under the service's env.
+      - name: Deploy the backend
+        run: ship deploy production
+
+      # 2. Export, prove the export in process, then check the deployed
+      #    backend over the network: ready (S036), allows the site
+      #    (S018/S019), same protocol (S031), build (S032) and templates
+      #    (S033), and a Live probe joins (S034). Nothing is written if it
+      #    fails.
+      - name: Export and verify the backend
+        run: go run . export --target cloudflare --out dist --verify-backend --require-build-match
+
+      # 3. The static site.
+      - name: Deploy the static site
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+
+      # 4. Through the deployed site: its proxy rules reach the backend
+      #    (S035) and it serves this export (S033).
+      - name: Verify the deployed site
+        run: go run . verify-backend --dir dist --site-check --require-build-match

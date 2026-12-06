@@ -56,6 +56,8 @@ app.Command(Static(app).Commands()...) // export, preview
 | `CSPStrict()` | A cross-origin script allowed only by the nonce is an error (S008) instead of being allowlisted. |
 | `Checks(fns...)` | Extra checks over the finished export, reported like the built-in ones, such as `seo.Preset()`. |
 | `Search(opts...)` | Build a search index of the exported pages into `/_search/`. See [Search](#search). |
+| `Backend(url, opts...)` | Split deploy: Live pages become shells that join this backend, `Dynamic` paths and form posts go to it, and the export proves the backend accepts the site (S017 to S027). `--backend` wins, then `url`, then `$FLETCH_BACKEND_URL`. See [Split deploy](#split-deploy). |
+| `Rewrite(from, to)` | A status-200 host rewrite, such as an SPA fallback `Rewrite("/docs-app/*", "/docs-app/index.html")`. Needs no `Backend`. `to` must be an exported file (S005); GitHub Pages cannot rewrite (S022). |
 
 ## What gets exported
 
@@ -130,7 +132,24 @@ Each is an `ax.Diagnostic` with `Code`, `Severity`, `Message`, `Hint` and, when 
 | S013 | The nonce outside a `nonce` attribute | error |
 | S014 | The target cannot express a header or CSP directive | info |
 | S015 | `Content-Type` does not match the extension (warning), or a non-HTML route without one was skipped (info) | warning / info |
-| S016 | A page that needs auth, or an excluded page, is exported or linked | error |
+| S016 | A page that needs auth, or an excluded page, is exported or linked; under `Backend`, a `Dynamic` glob or link that matches no backend route | error |
+| S017 | Split deploy: `Backend` with no URL, `LiveShell` naming no Live route, a `Dynamic`/`Proxy` glob or `Rewrite` path not starting with `/` | error |
+| S018 | The backend has no `/_fletch/live{path}` for a shell or no `/_fletch/contract` (no `fletch.WithStaticFrontend`), or refuses the site's Origin (contract CORS, the Live handler, its middleware, or the WebSocket upgrade) | error |
+| S019 | The CORS preflight of a Live endpoint does not answer 200/204 with `Access-Control-Allow-Origin: <site>`, or lacks `Access-Control-Allow-Credentials: true` under `Credentials()` | error |
+| S020 | Count of links and form actions rewritten to the backend origin | info |
+| S021 | `Credentials()` with a backend on another site (eTLD+1) and Live not proxied: Lax cookies are not sent | error |
+| S022 | The target cannot do it: `Proxy()` or `Rewrite` on GitHub Pages (error); `Proxy()` without `LiveDirect()` on Netlify or Vercel switches to LiveDirect (warning) | error / warning |
+| S023 | A Live shell answered 401, 403 or a redirect at export | error |
+| S024 | CSP sources a shell or rewritten form needs: added to `connect-src` / `form-action` (info), or missing under `CSPStrict` (error) | info / error |
+| S025 | The backend URL is not an absolute http(s) origin, is http under an https site (not loopback), or is the site's own origin without `Proxy()` | error |
+| S026 | A path is both `Dynamic` and exported by `Page`/`Paths`, or a `Rewrite` source overlaps `Dynamic` | error |
+| S027 | A Live root in the export carries a session id (`data-f-sid`), a CSRF token (`data-f-csrf`), or no endpoint | error |
+| S031 | The backend speaks another Live protocol than the shells (contract `proto`, or W6015 on a probe join) | error |
+| S032 | The backend runs another build than the export (`--verify-backend`/`verify-backend`); info when either build id is unknown | warning (error with `--require-build-match`) |
+| S033 | The backend serves another template (fingerprint) than a shell was built from, or no such Live page; with `--site-check`, the deployed site serves another export's `static.json` | error |
+| S034 | The Live probe failed: WebSocket fails but SSE works (warning), SSE fails but WebSocket works (warning), every transport fails (error) | warning / error |
+| S035 | `--site-check` on a proxied topology: `<site>/_fletch/contract` is not the backend's contract | error |
+| S036 | The backend is unreachable, or `/readyz` does not answer 200 | error |
 
 ## Targets
 
@@ -149,7 +168,12 @@ app export [--out dist] [--target cloudflare|vercel|netlify|github-pages|plain] 
            [--drafts] [--noindex] [--verify] [--allow S007,...] [--json] [--dry-run]
            [--page-timeout 30s] [--write-config] [--vercel-json] [--cname DOMAIN]
            [--write-workflow] [--pagefind] [--serve] [--port 4321]
-app preview [--target cloudflare|vercel|netlify|github-pages|plain] [--port 4321] [--base /repo] [--json] [dir]
+           [--backend URL|auto] [--verify-backend] [--require-build-match] [--cross-site]
+app preview [--target cloudflare|vercel|netlify|github-pages|plain] [--port 4321] [--base /repo]
+            [--backend URL|auto] [--cross-site] [--json] [dir]
+app verify-backend [--dir dist] [--site URL] [--backend URL] [--require-build-match] [--site-check]
+                   [--timeout 10s] [--json]
+app topology [--target ...] [--url URL] [--backend URL] [--json]
 ```
 
 `export` prints a summary and each diagnostic with its hint, or with `--json` only the `Report` (pages, files with SHA-256, redirects, header rules, CSP strategy, diagnostics, timings). A copy of the report goes to `.fletch/static/last-export.json`, outside the output directory. An export with errors exits 1 and leaves the output directory unchanged.
@@ -415,9 +439,160 @@ Both direct deployers are pure Go, stdlib-only, and require zero Node tooling or
 - **`github.com/fletchhq/static/deploy/cloudflare`**: Uploads an exported directory to the Cloudflare Workers Static Assets direct-upload API (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`), returning `Result{ID, URL, FilesUploaded, FilesSkipped}`. Pages Direct Upload is not supported because it requires BLAKE3 hashing.
 - **`github.com/fletchhq/static/deploy/netlify`**: Uploads via Netlify's SHA-1 file-digest Deploy API (`NETLIFY_SITE_ID`, `NETLIFY_AUTH_TOKEN`), skipping files already stored on Netlify and returning `Result{ID, URL, DeployURL, FilesUploaded, FilesSkipped}`.
 
+## Split deploy
+
+A static site can ship Crest Live pages when a Fletch backend serves them. Each Live page is exported as a **shell**: the view's render at export time, with no session id, CSRF token or cookie, that joins the backend's Live endpoint after load. The export proves in process that the backend accepts the site, `verify-backend` proves it over the network against what is deployed, and at run time the shell's protocol version and template fingerprint stop a skewed backend from patching the wrong DOM.
+
+### Topologies
+
+| Topology | Set with | The shell joins | Dynamic links and form posts |
+| --- | --- | --- | --- |
+| `separate` (default) | `Backend(url)` | `https://app.example.com/_fletch/live/<path>` | rewritten to absolute backend URLs |
+| `proxy` | `Backend(url, Proxy())` | `/_fletch/live/<path>`, proxied by the host | stay relative; the host proxies them |
+| `mixed` | `Backend(url, Proxy(), LiveDirect())`, or `Proxy()` on Netlify/Vercel | the backend origin, as `separate` | proxied, as `proxy` |
+
+Cookies (`Credentials()`) reach the backend only from the same site (`example.com` and `app.example.com`), or through `Proxy()`. A backend on another site with `Credentials()` and Live not proxied is S021.
+
+### The static side
+
+```go
+site := static.New(app,
+    static.URL("https://example.com"),
+    static.Backend("https://app.example.com",
+        static.Dynamic("/app/*"),                    // backend-owned: not exported, links go to the backend
+        static.Credentials(),                        // send cookies with Live and backend calls
+        static.LiveShell("dashboard", static.Empty), // no Mount at export for this page
+    ),
+)
+```
+
+```go
+func Backend(url string, opts ...BackendOption) Option
+func Proxy(prefixes ...string) BackendOption        // proxy prefixes (default: the Dynamic globs) + /_fletch/contract + /_fletch/live/* (unless LiveDirect)
+func LiveDirect() BackendOption
+func Dynamic(globs ...string) BackendOption
+func Credentials() BackendOption
+func LiveShell(route string, mode ShellMode) BackendOption // route: name or path; mode: static.Render (default) or static.Empty
+func Rewrite(from, to string) Option
+```
+
+`ExportOptions.Backend` (`--backend`) overrides the URL and turns split mode on even without `static.Backend`; `$FLETCH_BACKEND_URL` is the last fallback. A glob ending in `/*` matches everything below it; any other `*` stays in one segment.
+
+### The backend side
+
+```go
+fletch.New(
+    fletch.WithStaticFrontend(fletch.StaticFrontend{
+        Origins:     []string{"https://example.com"}, // plus $FLETCH_STATIC_ORIGINS, comma-separated
+        Credentials: true,
+        Forms:       []string{"/contact"},          // POSTs the site sends cross-origin
+    }),
+    fletch.WithRoutes(routes), // MountLive pages must be registered through WithRoutes
+)
+```
+
+It registers `GET`/`POST /_fletch/live{path}` for every `MountLive` page, serves `/_fletch/contract`, answers CORS for `Origins` on both, and makes `fletch.CSRF` accept an allowed `Origin` instead of a token on Live endpoints and `Forms` paths.
+
+`auth.CSRF` sets its cookie on every GET, which an export reports as S003. Skip it for export renders, but keep it for probes so the export still proves the form posts:
+
+```go
+func exportSafe(mw func(http.Handler) http.Handler) func(http.Handler) http.Handler {
+    return func(next http.Handler) http.Handler {
+        protected := mw(next)
+        return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+            if info, ok := router.ExportFrom(r.Context()); ok && !info.Probe && r.Method == http.MethodGet {
+                next.ServeHTTP(w, r)
+                return
+            }
+            protected.ServeHTTP(w, r)
+        })
+    }
+}
+```
+
+### What the export does
+
+1. Every request carries `router.ExportInfo{SiteOrigin, LiveBase, Credentials, ShellEmpty}`, so Live pages render shells: `data-f-sid=""`, `data-f-endpoint`, `data-f-fp`, `data-f-proto`, `data-f-build`, `data-f-cred="include"` with `Credentials()`, and `Cache-Control: public, max-age=0, must-revalidate`.
+2. Links to `Dynamic` paths are not crawled. Under `separate` (or when not proxied), `href` and form `action` values pointing at `Dynamic` paths or at a backend POST route are rewritten to the backend origin (S020), and CSRF fields (`_csrf`, `csrf_token`, `_token`, `authenticity_token`) are removed from those forms.
+3. Page policies get `connect-src` for Live (`https://app… wss://app…`, or `'self' wss://<site>` under `proxy`; created from `default-src` when absent) and `form-action` for rewritten forms when the page has a `form-action` directive (S024).
+4. Before anything is written, it proves each part through the app's handler with `Host` set to the backend and `Origin` to the site:
+
+| Proof | Code |
+| --- | --- |
+| Backend URL usable | S025 |
+| `/_fletch/live{path}` route exists for each shell | S018 |
+| `GET /_fletch/contract` answers 200 with `Access-Control-Allow-Origin: <site>`, the shells' protocol and fingerprints | S018, S031 |
+| SSE probe join (`{"t":"join","probe":true,"v":<proto>}`) answers a `probe` frame; a 403 is re-run as a router probe to tell the Live handler from middleware | S018, S031 |
+| CORS preflight of each endpoint (not under `proxy`) | S019 |
+| WebSocket probe over an in-memory listener | S018, S031 |
+| Each `Dynamic` glob and each link to a `Dynamic` path matches a backend route | S016 |
+| Each rewritten form's POST passes the route's middleware without a token (router probe: `X-Fletch-Probe: reached`) | S002 |
+| `Credentials()` and the backend on the same site | S021 |
+| The target can proxy and rewrite | S022 |
+| Shells carry no sid, CSRF token or cookie | S027, S003 |
+
+5. It writes `/_fletch/static.json`:
+
+```json
+{
+  "version": 1,
+  "site": "https://example.com",
+  "backend": "https://app.example.com",
+  "topology": "separate",
+  "credentials": true,
+  "proto": 2,
+  "build": "9f1c2ab",
+  "live": [{"name": "counter", "path": "/counter", "page": "/counter",
+            "endpoint": "https://app.example.com/_fletch/live/counter", "fp": "071920ed398d5cea", "mode": "render"}],
+  "dynamic": ["/app/*"],
+  "proxy": []
+}
+```
+
+The `Report` and `.fletch/static/last-export.json` carry the same object as `split`.
+
+### Host output
+
+| Target | Proxy | Live through the proxy | `Rewrite` |
+| --- | --- | --- | --- |
+| `cloudflare` | `fletch-proxy.js` (a Worker that `fetch`es proxied paths from the backend and serves the rest with `env.ASSETS`) and `.assetsignore`; the export prints the `wrangler.jsonc` block (`main`, `assets.binding: "ASSETS"`, `run_worker_first` with the proxied globs) and `--write-config` writes it | yes: the Worker passes the WebSocket upgrade | `_redirects` line with status 200 |
+| `netlify` | `_redirects` lines `/app/* https://app.example.com/app/:splat 200`, before the other rules | no: `LiveDirect` (S022 warning) | `_redirects` 200 |
+| `vercel` | Build Output routes `{"src": "^/app/(.*)$", "dest": "https://app.example.com/app/$1"}` before `filesystem`; `rewrites` in `--vercel-json` | no: `LiveDirect` (S022 warning) | routes after `filesystem` |
+| `github-pages` | no (S022) | no | no (S022) |
+| `plain` | `proxy.nginx.conf` and `proxy.caddy` snippets (WebSocket `Upgrade` headers and unbuffered responses on `/_fletch/live/`); `static-manifest.json` gains `split` and `rewrites` | yes | `try_files` in both snippets |
+
+### Preview
+
+`preview` reads `_fletch/static.json` and reverse-proxies its `proxy` globs to the backend (HTTP, unbuffered SSE, and WebSocket upgrades); `--backend URL` overrides the target.
+
+`preview --backend auto` (and `export --serve --backend auto`) runs the whole split deploy on one machine: it starts this binary's `serve` on a free loopback port with `FLETCH_ADDR` and `FLETCH_STATIC_ORIGINS=http://localhost:<site port>`, waits for `/readyz`, exports against `http://localhost:<backend port>` into `.fletch/static/preview`, runs `verify-backend`, serves the site, and runs `verify-backend --site-check` through it. The in-process proofs are skipped in this mode because the backend is the child process; the network checks cover it. `--cross-site` uses `http://127.0.0.1:<port>` for the backend, another site than `localhost`, to reproduce S021.
+
+### verify-backend
+
+`verify-backend` (or `export --verify-backend`, which checks before writing) reads `<dir>/_fletch/static.json` and checks the deployed backend:
+
+1. `GET <backend>/readyz` answers 200 (S036).
+2. `GET <backend>/_fletch/contract` with `Origin: <site>` answers 200 with `Access-Control-Allow-Origin: <site>` (S018), the same `proto` (S031), the same `build` (S032), each shell's `fp` (S033), and `credentials` when the site sends them (S019).
+3. The preflight of each Live endpoint (S019, not under `proxy`).
+4. A probe join over WebSocket and SSE (S034; S031 on W6015; S018 when SSE answers 403).
+5. With `--site-check`, after the static deploy: under `proxy`/`mixed`, `<site>/_fletch/contract` must equal the backend's (S035), and `<site>/_fletch/static.json` must match the local export (S033). Under `proxy`, the Live probe then goes through the site; without `--site-check` it goes to the backend directly, so it can run before the static deploy.
+
+Build ids come from `FLETCH_BUILD_ID`, else the VCS revision (`-dirty` for uncommitted changes), else `unknown`, which skips S032 with an info note. Set `FLETCH_BUILD_ID` to the same value for the backend and the export.
+
+### CI
+
+`deploy/github-actions/split-deploy.yml` is a GitHub Actions recipe: install Ship, `ship deploy production`, `go run . export --target cloudflare --out dist --verify-backend --require-build-match`, `wrangler deploy` (`cloudflare/wrangler-action@v3`, which uploads `fletch-proxy.js` too), then `go run . verify-backend --dir dist --site-check --require-build-match`. Every step after the backend deploy stops the job before the static site changes.
+
+### Topology
+
+`topology` (`Site.Topology(ExportOptions)`) prints what an export would resolve without rendering: mode (`static`, `separate`, `proxy`, `mixed`), site, backend, Live base, the origins the backend must allow, `Dynamic`, proxied globs, rewrites, each Live route with its endpoint and shell mode, and configuration diagnostics.
+
+`examples/split` is the canonical example: a brochure on `example.com` with a Live counter, a contact form, and `/app/*` on `app.example.com`.
+
 ## Limits
 
 - The crawl does not follow `import` statements inside JavaScript. A pipeline bundle that splits into chunks must list them in `manifest.json`, or link them.
 - `deploy/cloudflare` targets the Cloudflare Workers Static Assets direct-upload API only (Pages Direct Upload requires BLAKE3).
 - GitHub Pages does not support server-configured response headers or HTTP status redirects; the `github-pages` target falls back to HTML redirect stubs and meta CSP tags, emitting `S014` for unexpressible headers.
+- Split deploy: `deploy/cloudflare` uploads assets only, so the `proxy` topology's `fletch-proxy.js` Worker needs `wrangler deploy`. Netlify and Vercel are assumed not to proxy WebSockets (Live goes direct) until a real deploy shows otherwise. A `Render` shell runs `Mount` once at export with no user; its HTML is public, like any static page (use `static.Empty` or `live.IsShell(ctx)`). `fletch ax inspect` has no static section yet; use `topology --json` or the `split` object in `.fletch/static/last-export.json`.
 - `static.Prerender` skips requests with `Authorization` headers or session cookies and refuses to cache responses carrying `Set-Cookie`, `private`, `no-store`, or `Vary: Cookie`.

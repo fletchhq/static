@@ -52,7 +52,7 @@ If you prefer a single self-contained binary, embed a `plain` export with `//go:
 
 | Package | Purpose |
 | --- | --- |
-| `github.com/fletchhq/static` | Static exporter, all 5 host targets, pure-Go preview server, hybrid `Prerender`, `FromFS`, and `InvalidateOn` |
+| `github.com/fletchhq/static` | Static exporter, all 5 host targets, pure-Go preview server, split deploy with a Fletch backend (`Backend`, Live shells, `verify-backend`), hybrid `Prerender`, `FromFS`, and `InvalidateOn` |
 | `github.com/fletchhq/static/content` | Typed Markdown content collections with validated frontmatter, GFM, callouts, code tabs, components, and hot reload (separate module) |
 | `github.com/fletchhq/static/content/highlight` | Opt-in Chroma syntax highlighting with a Crest lexer and Fletch light/dark CSS (`+3.75 MiB` / `+3.32 MiB` stripped; median `118–127 µs` per block; separate module) |
 | `github.com/fletchhq/static/og` | Pure-Go 1200×630 Open Graph card renderer and cached `http.Handler` (separate module) |
@@ -65,9 +65,11 @@ If you prefer a single self-contained binary, embed a `plain` export with `//go:
 
 `examples/brochure` is a five-page site with a Formspree form, the Alpine CSP build, and `secure.New`, exported with no Node.
 
+`examples/split` is a static brochure whose Live counter, contact form and `/app/*` run on a Fletch backend: `go run . preview --backend auto` runs both on one machine.
+
 ## Documentation
 
-See [`docs/static.md`](docs/static.md) for the full guide, target details, hybrid prerendering options, direct deployers, and `S001–S016` / `SEO001–SEO007` diagnostic reference.
+See [`docs/static.md`](docs/static.md) for the full guide, target details, hybrid prerendering options, direct deployers, split deploy, and `S001–S036` / `SEO001–SEO007` diagnostic reference.
 
 ## License
 
