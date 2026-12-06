@@ -1,0 +1,4 @@
+<section class="counter">
+  <h2>Visitors counted: <output id="count">{c.Count}</output></h2>
+  <button id="inc" on:click={c.Inc}>Count me</button>
+</section>

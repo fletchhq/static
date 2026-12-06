@@ -1,0 +1,7 @@
+<h1>Contact</h1>
+<form method="post" action="/contact">
+{{if .CSRF}}<input type="hidden" name="_csrf" value="{{.CSRF}}">{{end}}
+<label>Email <input type="email" name="email" required></label>
+<label>Message <textarea name="message" required></textarea></label>
+<button>Send</button>
+</form>
