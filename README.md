@@ -30,6 +30,7 @@ app.Command(site.Commands()...)
 ```sh
 ./app export            # writes dist/ with _redirects, _headers and 404.html for Cloudflare
 ./app preview           # serves dist/ with Cloudflare's redirect, header and 404 rules
+./app export --target vercel|netlify|github-pages   # other hosts, each with its own preview emulator
 ./app export --json     # the full report, diagnostics included
 ```
 
@@ -45,7 +46,7 @@ app.Command(site.Commands()...)
 
 | Package | Purpose |
 | --- | --- |
-| `github.com/fletchhq/static` | Exporter, CSP hash pass, checks, `cloudflare` and `plain` targets, preview server, `export` and `preview` commands. |
+| `github.com/fletchhq/static` | Exporter, CSP hash pass, checks, `cloudflare`, `vercel`, `netlify`, `github-pages` and `plain` targets, a preview server that emulates each, `export` and `preview` commands. |
 | `github.com/fletchhq/static/statictest` | Export inside a test and assert on files, headers, redirects and diagnostics. |
 | `github.com/fletchhq/static/content` | Typed Markdown collections with validated frontmatter, GFM, callouts, code tabs, components in Markdown and hot reload. A separate module. |
 | `github.com/fletchhq/static/content/highlight` | Chroma highlighting with a Crest lexer and the Fletch light/dark stylesheet. A separate module. |

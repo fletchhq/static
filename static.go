@@ -188,4 +188,12 @@ type ExportOptions struct {
 	PageTimeout time.Duration
 	// Workers is the number of concurrent renders. Default GOMAXPROCS.
 	Workers int
+	// VercelJSON makes the vercel target write plain files and a
+	// vercel.json, for projects that Vercel builds from Git, instead of the
+	// Build Output API layout.
+	VercelJSON bool
+	// CNAME is the custom domain the github-pages target writes to CNAME.
+	// Default: the host of the site URL, unless it is a github.io, localhost
+	// or loopback address.
+	CNAME string
 }

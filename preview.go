@@ -11,7 +11,8 @@ import (
 
 // PreviewOptions configure Preview.
 type PreviewOptions struct {
-	// Target is the host to emulate: "cloudflare" (default) or "plain".
+	// Target is the host to emulate: "cloudflare" (default), "vercel",
+	// "netlify", "github-pages" or "plain".
 	Target string
 	// Base is the path prefix the site is served under.
 	Base string
@@ -20,27 +21,41 @@ type PreviewOptions struct {
 }
 
 // Preview returns a handler that serves an export the way its host would:
-// for Cloudflare, _redirects, _headers, html_handling and the 404.html page.
-// It is the production behavior, not a plain file server.
+// Cloudflare and Netlify run _redirects, _headers and their URL handling;
+// Vercel runs .vercel/output/config.json (or vercel.json); GitHub Pages
+// serves files, clean .html URLs and the redirect stubs; plain serves files.
+// All answer misses with 404.html. It is the production behavior, not a
+// plain file server.
 func Preview(fsys fs.FS, o PreviewOptions) (http.Handler, error) {
-	if _, err := TargetByName(o.Target); err != nil {
+	t, err := TargetByName(o.Target)
+	if err != nil {
 		return nil, err
 	}
-	h := &previewHandler{fsys: fsys, base: normalizeBase(o.Base), slash: o.Slash, plain: o.Target == "plain"}
-	if !h.plain {
+	h := &previewHandler{fsys: fsys, base: normalizeBase(o.Base), slash: o.Slash, target: t.Name()}
+	switch h.target {
+	case "cloudflare", "netlify":
 		if b, err := fs.ReadFile(fsys, "_redirects"); err == nil {
 			for _, f := range parseRedirectLines(b) {
-				status := http.StatusFound
+				rd := previewRedirect{from: f[0], to: f[1], status: http.StatusFound}
+				if h.target == "netlify" {
+					rd.status = http.StatusMovedPermanently
+				}
 				if len(f) > 2 {
-					if n, err := strconv.Atoi(f[2]); err == nil {
-						status = n
+					code, force := strings.CutSuffix(f[2], "!")
+					if n, err := strconv.Atoi(code); err == nil {
+						rd.status = n
+						rd.force = force
 					}
 				}
-				h.redirects = append(h.redirects, previewRedirect{from: f[0], to: f[1], status: status})
+				h.redirects = append(h.redirects, rd)
 			}
 		}
 		if b, err := fs.ReadFile(fsys, "_headers"); err == nil {
 			h.headers = parseHeaderBlocks(b)
+		}
+	case "vercel":
+		if err := h.initVercel(); err != nil {
+			return nil, err
 		}
 	}
 	return h, nil
@@ -49,15 +64,17 @@ func Preview(fsys fs.FS, o PreviewOptions) (http.Handler, error) {
 type previewRedirect struct {
 	from, to string
 	status   int
+	force    bool
 }
 
 type previewHandler struct {
 	fsys      fs.FS
 	base      string
 	slash     SlashPolicy
-	plain     bool
+	target    string
 	redirects []previewRedirect
 	headers   []headerBlock
+	vercel    *vercelPreview
 }
 
 func (h *previewHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -66,36 +83,62 @@ func (h *previewHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
+	if h.vercel != nil {
+		h.serveVercel(w, r)
+		return
+	}
 	full := r.URL.Path
-	for _, rd := range h.redirects {
-		if to, ok := matchRedirect(rd.from, rd.to, full); ok {
-			if r.URL.RawQuery != "" && !strings.Contains(to, "?") {
-				to += "?" + r.URL.RawQuery
-			}
-			http.Redirect(w, r, to, rd.status)
-			return
-		}
-	}
-	p, ok := strings.CutPrefix(full, h.base)
-	if !ok || (p != "" && p[0] != '/') {
-		h.notFound(w, r)
-		return
-	}
+	p, inBase := strings.CutPrefix(full, h.base)
+	inBase = inBase && (p == "" || p[0] == '/')
 	p = cmpOr(p, "/")
-	if !h.plain && hostFileNames[strings.TrimPrefix(p, "/")] {
+	file, canonical := "", ""
+	if inBase {
+		file, canonical = h.resolve(p)
+	}
+	for _, rd := range h.redirects {
+		to, ok := matchRedirect(rd.from, rd.to, full)
+		if !ok || (h.target == "netlify" && !rd.force && file != "") {
+			continue
+		}
+		if rd.status == http.StatusOK && h.target == "netlify" {
+			if f, _ := h.resolve(strings.TrimPrefix(to, h.base)); f != "" {
+				h.serve(w, r, f, http.StatusOK, nil)
+				return
+			}
+			continue
+		}
+		if r.URL.RawQuery != "" && !strings.Contains(to, "?") {
+			to += "?" + r.URL.RawQuery
+		}
+		http.Redirect(w, r, to, rd.status)
+		return
+	}
+	if !inBase || (h.hasRuleFiles() && hostFileNames[strings.TrimPrefix(p, "/")]) {
 		h.notFound(w, r)
 		return
 	}
-	file, redirect := h.resolve(p)
-	if redirect != "" {
-		http.Redirect(w, r, h.base+redirect, http.StatusTemporaryRedirect)
+	if canonical != "" {
+		http.Redirect(w, r, h.base+canonical, h.canonicalStatus())
 		return
 	}
 	if file == "" {
 		h.notFound(w, r)
 		return
 	}
-	h.serve(w, r, file, http.StatusOK)
+	h.serve(w, r, file, http.StatusOK, nil)
+}
+
+func (h *previewHandler) hasRuleFiles() bool {
+	return h.target == "cloudflare" || h.target == "netlify"
+}
+
+// canonicalStatus is the status the host uses to move a URL to its
+// canonical form.
+func (h *previewHandler) canonicalStatus() int {
+	if h.target == "cloudflare" {
+		return http.StatusTemporaryRedirect
+	}
+	return http.StatusMovedPermanently
 }
 
 func (h *previewHandler) exists(name string) bool {
@@ -103,8 +146,8 @@ func (h *previewHandler) exists(name string) bool {
 	return err == nil && !st.IsDir()
 }
 
-// resolve maps a URL path to a file the way Cloudflare's html_handling does:
-// drop-trailing-slash for Never, force-trailing-slash for Always.
+// resolve maps a URL path to the file the host serves, or to the canonical
+// URL it redirects to.
 func (h *previewHandler) resolve(p string) (file, redirect string) {
 	rel := strings.TrimPrefix(p, "/")
 	if p == "/" {
@@ -113,17 +156,35 @@ func (h *previewHandler) resolve(p string) (file, redirect string) {
 		}
 		return "", ""
 	}
+	switch h.target {
+	case "plain":
+		return h.resolvePlain(rel)
+	case "netlify":
+		return h.resolveNetlify(p, rel)
+	case "github-pages":
+		return h.resolveGitHubPages(rel)
+	}
+	return h.resolveCloudflare(p, rel)
+}
+
+func (h *previewHandler) resolvePlain(rel string) (file, redirect string) {
 	if !strings.HasSuffix(rel, ".html") && !strings.HasSuffix(rel, "/") && h.exists(rel) {
 		return rel, ""
 	}
-	if h.plain {
-		t := strings.TrimSuffix(rel, "/")
-		for _, c := range []string{rel, t + ".html", t + "/index.html"} {
-			if h.exists(c) {
-				return c, ""
-			}
+	t := strings.TrimSuffix(rel, "/")
+	for _, c := range []string{rel, t + ".html", t + "/index.html"} {
+		if h.exists(c) {
+			return c, ""
 		}
-		return "", ""
+	}
+	return "", ""
+}
+
+// resolveCloudflare follows html_handling: drop-trailing-slash for Never,
+// force-trailing-slash for Always.
+func (h *previewHandler) resolveCloudflare(p, rel string) (file, redirect string) {
+	if !strings.HasSuffix(rel, ".html") && !strings.HasSuffix(rel, "/") && h.exists(rel) {
+		return rel, ""
 	}
 	stem := strings.TrimSuffix(rel, "/")
 	if s, ok := strings.CutSuffix(stem, ".html"); ok {
@@ -149,6 +210,62 @@ func (h *previewHandler) resolve(p string) (file, redirect string) {
 		return "", canonical
 	}
 	return target, ""
+}
+
+// resolveNetlify follows Pretty URLs: x.html answers /x and /x.html moves
+// there; a directory index answers /x/ and /x moves there.
+func (h *previewHandler) resolveNetlify(p, rel string) (file, redirect string) {
+	if strings.HasSuffix(p, "/") {
+		stem := strings.TrimSuffix(rel, "/")
+		switch {
+		case h.exists(stem + "/index.html"):
+			return stem + "/index.html", ""
+		case h.exists(stem + ".html"):
+			return "", "/" + stem
+		}
+		return "", ""
+	}
+	if strings.HasSuffix(rel, ".html") {
+		if !h.exists(rel) {
+			return "", ""
+		}
+		if path.Base(rel) == "index.html" {
+			if dir := path.Dir(rel); dir != "." {
+				return "", "/" + dir + "/"
+			}
+			return "", "/"
+		}
+		return "", "/" + strings.TrimSuffix(rel, ".html")
+	}
+	switch {
+	case h.exists(rel):
+		return rel, ""
+	case h.exists(rel + ".html"):
+		return rel + ".html", ""
+	case h.exists(rel + "/index.html"):
+		return "", "/" + rel + "/"
+	}
+	return "", ""
+}
+
+// resolveGitHubPages serves a file, x.html for /x, and a directory index for
+// /x/ (with a redirect from /x). /x/ does not reach x.html.
+func (h *previewHandler) resolveGitHubPages(rel string) (file, redirect string) {
+	if strings.HasSuffix(rel, "/") {
+		if c := rel + "index.html"; h.exists(c) {
+			return c, ""
+		}
+		return "", ""
+	}
+	switch {
+	case h.exists(rel):
+		return rel, ""
+	case h.exists(rel + ".html"):
+		return rel + ".html", ""
+	case h.exists(rel + "/index.html"):
+		return "", "/" + rel + "/"
+	}
+	return "", ""
 }
 
 func matchRedirect(from, to, p string) (string, bool) {
@@ -193,10 +310,13 @@ func matchHeaderPath(pat, p string) bool {
 
 func (h *previewHandler) notFound(w http.ResponseWriter, r *http.Request) {
 	dir := path.Dir(strings.TrimPrefix(strings.TrimPrefix(r.URL.Path, h.base), "/"))
+	if h.target == "github-pages" {
+		dir = "."
+	}
 	for {
 		c := path.Join(dir, "404.html")
 		if h.exists(c) {
-			h.serve(w, r, c, http.StatusNotFound)
+			h.serve(w, r, c, http.StatusNotFound, nil)
 			return
 		}
 		if dir == "." || dir == "/" {
@@ -207,7 +327,9 @@ func (h *previewHandler) notFound(w http.ResponseWriter, r *http.Request) {
 	http.NotFound(w, r)
 }
 
-func (h *previewHandler) serve(w http.ResponseWriter, r *http.Request, file string, status int) {
+// serve writes file with status. extra headers are set after the file's own
+// and the _headers rules.
+func (h *previewHandler) serve(w http.ResponseWriter, r *http.Request, file string, status int, extra http.Header) {
 	data, err := fs.ReadFile(h.fsys, file)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -229,6 +351,9 @@ func (h *previewHandler) serve(w http.ResponseWriter, r *http.Request, file stri
 			}
 			w.Header().Add(hd.Name, hd.Value)
 		}
+	}
+	for name, vals := range extra {
+		w.Header()[name] = vals
 	}
 	w.Header().Set("Content-Length", strconv.Itoa(len(data)))
 	w.WriteHeader(status)

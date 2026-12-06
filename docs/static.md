@@ -8,7 +8,7 @@ When `github.com/fletchhq/static` is in a Fletch app's `go.mod`, `fletch ax sync
 
 | Package | Dependencies | Role |
 | --- | --- | --- |
-| `github.com/fletchhq/static` | stdlib, `golang.org/x/net/html`, `fletch/router`, `fletch/cli`, `fletch/ax` | Planner, renderer, reference crawl, CSP hash pass, checks S001 to S016, `cloudflare` and `plain` targets, preview server, `export` and `preview` commands. |
+| `github.com/fletchhq/static` | stdlib, `golang.org/x/net/html`, `fletch/router`, `fletch/cli`, `fletch/ax` | Planner, renderer, reference crawl, CSP hash pass, checks S001 to S016, `cloudflare`, `vercel`, `netlify`, `github-pages` and `plain` targets, a preview server that emulates each, `export` and `preview` commands. |
 | `github.com/fletchhq/static/statictest` | the root package | Export inside a test and assert on files, headers, redirects and diagnostics. |
 | `github.com/fletchhq/static/content` | `yuin/goldmark` v1.8.7, `gopkg.in/yaml.v3`, `pelletier/go-toml/v2`, `fletch/crest`, `fletch/router`, `fletch/ax` | Typed Markdown collections: frontmatter, validation, GFM, callouts, code tabs, components, links, hot reload. Its own module; never imports the root package. |
 | `github.com/fletchhq/static/content/highlight` | `alecthomas/chroma/v2`, `content` | `content.Highlighter` on Chroma, the Crest lexer, and the Fletch light/dark stylesheet. Its own module, so a binary that never highlights carries no Chroma. |
@@ -130,20 +130,32 @@ Each is an `ax.Diagnostic` with `Code`, `Severity`, `Message`, `Hint` and, when 
 | Target | Writes | Notes |
 | --- | --- | --- |
 | `cloudflare` (default) | files, `_redirects`, `_headers`, `404.html` | Workers Static Assets and Pages. Redirect sources are written in both slash forms; a splat becomes `:splat`. Budgets: 2,000 static and 100 dynamic redirects, 1,000-character redirect lines, 100 header rules, 2,000-character header lines (S012). `--write-config` creates `wrangler.jsonc` with the `assets` block (`directory`, `not_found_handling: "404-page"`, `html_handling: drop-trailing-slash` or `force-trailing-slash`) and never overwrites one. |
+| `vercel` | default: `.vercel/output/static/`, `.vercel/output/config.json`; with `--vercel-json`: files and `vercel.json` | Build Output API v3 needs no framework detection: `vercel deploy --prebuilt`. `config.json` holds `version: 3`, `routes` (redirects with `status` and `Location`, header rules with `continue: true`, `{ "handle": "filesystem" }`, and a last `/(.*)` route to `/404.html` with status 404) and `overrides` that map flat `x.html` files to `x`. A splat becomes `$1`. With `TrailingSlash(Always)` each page gets a 308 route to its slash form. `--vercel-json` writes `cleanUrls`, `trailingSlash`, `redirects` and `headers` for projects Vercel builds from Git. Budget: 2,048 routes per deployment, redirects and header rules together (S012). |
+| `netlify` | files, `_redirects`, `_headers`, `404.html` | The flat layout works with Pretty URLs. Redirects use the Cloudflare syntax (`:splat`, a status on every line). Netlify documents no rule-count limit, so S012 covers only `public/_redirects` and `public/_headers` conflicts. A rule does not apply where a file answers the URL; the preview models that. `--write-config` creates a `netlify.toml` with `[build] publish` and never overwrites one. |
+| `github-pages` (alias `gh-pages`) | files, `.nojekyll`, `404.html`, `CNAME`, redirect stubs | No rule files and no headers. Each redirect becomes an HTML stub (`<meta http-equiv="refresh">`, `<link rel="canonical">`, `<meta name="robots" content="noindex">`) at both `x.html` and `x/index.html`; a splat or placeholder, or a redirect from a non-HTML file, is an error (S012). Every page policy goes into `<meta>`, and S014 lists the headers the host cannot send, such as `Strict-Transport-Security` and `frame-ancestors`. `CNAME` comes from `--cname`, or the `--url` host unless it is a `github.io`, `localhost` or loopback address; a `public/CNAME` wins. `--base /repo` rewrites URLs for a project page, stubs and sitemap included. `--write-workflow` creates `.github/workflows/pages.yml` (checkout, setup-go, `go run . export --target github-pages`, `upload-pages-artifact`, `deploy-pages`; no Node) and never overwrites one. |
 | `plain` | files, `404.html`, `static-manifest.json` | For S3, nginx or Caddy. Redirects and header rules are listed in the manifest; CSP is delivered by `<meta>`. |
 
 ## Commands
 
 ```
-app export [--out dist] [--target cloudflare|plain] [--url URL] [--base /repo] [--host HOST]
+app export [--out dist] [--target cloudflare|vercel|netlify|github-pages|plain] [--url URL] [--base /repo] [--host HOST]
            [--drafts] [--noindex] [--verify] [--allow S007,...] [--json] [--dry-run]
-           [--page-timeout 30s] [--write-config] [--serve] [--port 4321]
-app preview [--target cloudflare|plain] [--port 4321] [--base /repo] [--json] [dir]
+           [--page-timeout 30s] [--write-config] [--vercel-json] [--cname DOMAIN]
+           [--write-workflow] [--serve] [--port 4321]
+app preview [--target cloudflare|vercel|netlify|github-pages|plain] [--port 4321] [--base /repo] [--json] [dir]
 ```
 
 `export` prints a summary and each diagnostic with its hint, or with `--json` only the `Report` (pages, files with SHA-256, redirects, header rules, CSP strategy, diagnostics, timings). A copy of the report goes to `.fletch/static/last-export.json`, outside the output directory. An export with errors exits 1 and leaves the output directory unchanged.
 
-`preview` serves an export on loopback the way the host does: `_redirects` before files, `_headers` on served files and 404s (not on redirects), `! Name` to detach a header, `html_handling` with 307 canonical redirects, the nearest `404.html`, and the base path. `NO_COLOR` and `--json` give clean output.
+`preview` serves an export on loopback the way the host does, per target:
+
+- **cloudflare:** `_redirects` before files, `_headers` on served files and 404s (not on redirects), `! Name` to detach a header, `html_handling` with 307 canonical redirects, the nearest `404.html`, and the base path.
+- **vercel:** `.vercel/output/config.json` routes in order, `continue` routes adding headers, files moved by `overrides` answering only at their new path, and the route after `filesystem` serving `404.html` with status 404; or, with a `vercel.json`, redirects, `cleanUrls` and `trailingSlash` with 308s, and header sources.
+- **netlify:** `_redirects` (a rule yields to an existing file unless it ends in `!`; status 200 rewrites), `_headers`, Pretty URLs with 301s, and the nearest `404.html`.
+- **github-pages:** files only: `/x` and `/x.html` serve `x.html`, `/x` moves to `/x/` for a directory, `/x/` does not reach `x.html`, `_` paths are served, no headers, redirect stubs as pages, the base path, and only the root `404.html`.
+- **plain:** files and `404.html`; rule files are ordinary files.
+
+The emulators are written from each host's documentation. They are not a replacement for the one real smoke deploy per host. `NO_COLOR` and `--json` give clean output.
 
 ## In handlers
 
@@ -285,4 +297,4 @@ Reproduce the per-block numbers with `cd content/highlight && go test -run '^$' 
 ## Limits
 
 - The crawl does not follow `import` statements inside JavaScript. A pipeline bundle that splits into chunks must list them in `manifest.json`, or link them.
-- Vercel, Netlify and GitHub Pages targets and hybrid prerendering are later milestones.
+- Hybrid prerendering is a later milestone.

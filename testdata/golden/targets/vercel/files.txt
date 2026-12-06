@@ -1,0 +1,8 @@
+.vercel/output/config.json
+.vercel/output/static/404.html
+.vercel/output/static/about.html
+.vercel/output/static/docs/intro.html
+.vercel/output/static/index.html
+.vercel/output/static/llms.txt
+.vercel/output/static/robots.txt
+.vercel/output/static/sitemap.xml

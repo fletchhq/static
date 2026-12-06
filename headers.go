@@ -271,6 +271,9 @@ func unionPolicy(a, b string) string {
 }
 
 func (e *exporter) fits(rules []HeaderRule, lim Limits) bool {
+	if lim.MaxTotalRules > 0 && len(rules)+len(e.finalRedirects()) > lim.MaxTotalRules {
+		return false
+	}
 	if lim.MaxHeaderRules > 0 && len(rules)+e.publicHeaderRules() > lim.MaxHeaderRules {
 		return false
 	}
@@ -341,12 +344,40 @@ func parseRedirectLines(b []byte) [][]string {
 
 func dynamicRule(from string) bool { return strings.Contains(from, "*") || strings.Contains(from, ":") }
 
+// ruleCounter is a target whose rules share one budget, such as Vercel's
+// routes.
+type ruleCounter interface{ ruleCount(b *Built) int }
+
+// hasRuleFiles reports whether the target reads _redirects and _headers, so
+// public/ copies of them are merged rather than served.
+func hasRuleFiles(t Target) bool {
+	switch t.(type) {
+	case cloudflareTarget, netlifyTarget:
+		return true
+	}
+	return false
+}
+
 func (e *exporter) checkLimits(b *Built) {
 	lim := e.target.Limits()
 	limit := func(msg string) {
 		e.diags.add(diagSpec{code: CodeHostLimit, severity: ax.SeverityError, message: msg,
 			hint: "Collapse rules with a splat, or move redirects into the app"})
 	}
+	if rc, ok := e.target.(ruleCounter); ok && lim.MaxTotalRules > 0 {
+		if n := rc.ruleCount(b); n > lim.MaxTotalRules {
+			limit(fmt.Sprintf("%d routes; %s allows %d per deployment", n, e.target.Name(), lim.MaxTotalRules))
+		}
+	}
+	switch {
+	case hasRuleFiles(e.target):
+		e.checkRuleFiles(b, lim, limit)
+	case !lim.Redirects && !lim.RedirectPages && len(b.Redirects) > 0:
+		e.notes = append(e.notes, fmt.Sprintf("target %s has no redirect rules; %d redirects are listed in the report", e.target.Name(), len(b.Redirects)))
+	}
+}
+
+func (e *exporter) checkRuleFiles(b *Built, lim Limits, limit func(string)) {
 	conflict := func(msg string) {
 		e.diags.add(diagSpec{code: CodeHostLimit, severity: ax.SeverityWarning, message: msg,
 			hint: "The generated rule comes first and wins; remove the one in public/ to silence this"})
@@ -384,8 +415,6 @@ func (e *exporter) checkLimits(b *Built) {
 		if lim.MaxDynamicRedirects > 0 && dynamic > lim.MaxDynamicRedirects {
 			limit(fmt.Sprintf("%d dynamic redirects; %s allows %d", dynamic, e.target.Name(), lim.MaxDynamicRedirects))
 		}
-	} else if len(b.Redirects) > 0 {
-		e.notes = append(e.notes, fmt.Sprintf("target %s has no redirect rules; %d redirects are listed in the report", e.target.Name(), len(b.Redirects)))
 	}
 
 	if !lim.Headers {

@@ -1,0 +1,8 @@
+[
+  {
+    "code": "S012",
+    "severity": "error",
+    "message": "2051 routes; vercel allows 2048 per deployment",
+    "hint": "Collapse rules with a splat, or move redirects into the app"
+  }
+]

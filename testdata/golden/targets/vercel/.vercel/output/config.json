@@ -1,0 +1,54 @@
+{
+  "version": 3,
+  "routes": [
+    {
+      "src": "^/legacy/?$",
+      "headers": {
+        "Location": "/about"
+      },
+      "status": 302
+    },
+    {
+      "src": "^/blog/(.*)$",
+      "headers": {
+        "Location": "/news/$1"
+      },
+      "status": 301
+    },
+    {
+      "src": "^/old/?$",
+      "headers": {
+        "Location": "/about"
+      },
+      "status": 301
+    },
+    {
+      "src": "^/.*$",
+      "headers": {
+        "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; script-src 'self' 'sha256-zTSXYZ/r74pY7Te+wyYtgDRsO/hpzo1oFZH8wmJQwSA='; style-src 'self'",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Strict-Transport-Security": "max-age=63072000; includeSubDomains",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY"
+      },
+      "continue": true
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/404.html",
+      "status": 404
+    }
+  ],
+  "overrides": {
+    "about.html": {
+      "path": "about"
+    },
+    "docs/intro.html": {
+      "path": "docs/intro"
+    }
+  }
+}

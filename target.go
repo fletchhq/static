@@ -31,6 +31,11 @@ type Limits struct {
 	MaxRedirectLine     int  `json:"max_redirect_line,omitempty"`
 	MaxHeaderRules      int  `json:"max_header_rules,omitempty"`
 	MaxHeaderLine       int  `json:"max_header_line,omitempty"`
+	// RedirectPages reports whether the host gets redirects as HTML stub
+	// pages instead of rules.
+	RedirectPages bool `json:"redirect_pages,omitempty"`
+	// MaxTotalRules is a budget shared by every redirect and header rule.
+	MaxTotalRules int `json:"max_total_rules,omitempty"`
 }
 
 // File is one exported file.
@@ -68,6 +73,8 @@ type Built struct {
 	Files     []File         `json:"files"`
 	Redirects []RedirectRule `json:"redirects"`
 	Headers   []HeaderRule   `json:"headers"`
+	// CNAME is the custom domain a GitHub Pages export writes to CNAME.
+	CNAME string `json:"cname,omitempty"`
 	// HostFiles holds public/_redirects and public/_headers, which a target
 	// merges with its generated rules or copies verbatim.
 	HostFiles map[string][]byte `json:"-"`
@@ -97,15 +104,25 @@ func writeFiles(out *os.Root, files []File) error {
 	return nil
 }
 
-// TargetByName returns a built-in target: "cloudflare" or "plain".
+// TargetNames lists the built-in targets in the order commands show them.
+var TargetNames = []string{"cloudflare", "vercel", "netlify", "github-pages", "plain"}
+
+// TargetByName returns a built-in target: "cloudflare", "vercel", "netlify",
+// "github-pages" (or "gh-pages") or "plain".
 func TargetByName(name string) (Target, error) {
 	switch name {
 	case "", "cloudflare":
 		return Cloudflare(), nil
+	case "vercel":
+		return Vercel(), nil
+	case "netlify":
+		return Netlify(), nil
+	case "github-pages", "gh-pages":
+		return GitHubPages(), nil
 	case "plain":
 		return Plain(), nil
 	}
-	return nil, fmt.Errorf("static: unknown target %q (have cloudflare, plain)", name)
+	return nil, fmt.Errorf("static: unknown target %q (have %s)", name, strings.Join(TargetNames, ", "))
 }
 
 // Plain returns the target for hosts with no rule files (S3, nginx, Caddy):
@@ -177,6 +194,12 @@ func (cloudflareTarget) Limits() Limits {
 }
 
 func (cloudflareTarget) Write(_ context.Context, s *Built, out *os.Root) error {
+	return writeRuleFiles(s, out)
+}
+
+// writeRuleFiles writes the files with _redirects and _headers, the rule
+// files Cloudflare and Netlify share.
+func writeRuleFiles(s *Built, out *os.Root) error {
 	if err := writeFiles(out, s.Files); err != nil {
 		return err
 	}
@@ -279,16 +302,5 @@ func WranglerAssets(dir string, slash SlashPolicy) string {
 func WriteWranglerConfig(projectDir, name, compatDate, outDir string, slash SlashPolicy) (file string, created bool, err error) {
 	file = projectDir + string(os.PathSeparator) + "wrangler.jsonc"
 	body := fmt.Sprintf("{\n  \"name\": %q,\n  \"compatibility_date\": %q,\n%s\n}\n", name, compatDate, WranglerAssets(outDir, slash))
-	f, err := os.OpenFile(file, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
-	if os.IsExist(err) {
-		return file, false, nil
-	}
-	if err != nil {
-		return file, false, err
-	}
-	if _, err := f.WriteString(body); err != nil {
-		f.Close()
-		return file, false, err
-	}
-	return file, true, f.Close()
+	return createFile(file, body)
 }
