@@ -21,7 +21,7 @@ var droppedHeaders = map[string]bool{
 	"Connection": true, "Keep-Alive": true, "Proxy-Authenticate": true, "Proxy-Authorization": true,
 	"Proxy-Connection": true, "Te": true, "Trailer": true, "Transfer-Encoding": true, "Upgrade": true,
 	"Date": true, "Content-Length": true, "Etag": true, "Set-Cookie": true, "Vary": true,
-	"Content-Type": true, "Content-Encoding": true, "Last-Modified": true, "Location": true,
+	"Content-Type": true, "Content-Encoding": true, "Last-Modified": true, "Location": true, "Accept-Ranges": true,
 	headerCSP: true, headerCSPReportOnly: true,
 	"X-Request-Id": true, "Server-Timing": true, "Traceparent": true, "Tracestate": true,
 }

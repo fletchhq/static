@@ -408,7 +408,7 @@ func TestExportCommand(t *testing.T) {
 	if b, _ := os.ReadFile("wrangler.jsonc"); string(b) != "mine" {
 		t.Error("--write-config overwrote wrangler.jsonc")
 	}
-	if strings.Contains(out.String(), "\x1b[") || !strings.Contains(out.String(), "exported 1 pages") {
+	if strings.Contains(out.String(), "\x1b[") || !strings.Contains(out.String(), "exported 1 page ·") {
 		t.Errorf("human output:\n%s", out.String())
 	}
 

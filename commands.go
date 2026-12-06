@@ -166,8 +166,8 @@ func printReport(w io.Writer, rep *Report) {
 		verb = "checked"
 	}
 	fmt.Fprintf(w, "\n  %s %s %s\n", st.Bold(st.Magenta("fletch static")), st.Dim(rep.Target), st.Dim("→ "+rep.Out))
-	fmt.Fprintf(w, "  %s %d pages · %d files · %d redirects · %d header rules · CSP %s · %s\n",
-		verb, pages, len(rep.Files), len(rep.Redirects), rules, rep.CSP, strconv.FormatFloat(rep.Timings.TotalMS, 'f', 0, 64)+"ms")
+	fmt.Fprintf(w, "  %s %s · %s · %s · %s · CSP %s · %sms\n", verb, count(pages, "page"), count(len(rep.Files), "file"),
+		count(len(rep.Redirects), "redirect"), count(rules, "header rule"), rep.CSP, strconv.FormatFloat(rep.Timings.TotalMS, 'f', 0, 64))
 	for _, d := range rep.Diagnostics {
 		sev := string(d.Severity)
 		switch {
@@ -198,6 +198,13 @@ func printReport(w io.Writer, rep *Report) {
 	if n := rep.errorCount(); n > 0 {
 		fmt.Fprintf(w, "  %s %d error(s); %s was not changed\n", st.Red("✗"), n, rep.Out)
 	}
+}
+
+func count(n int, noun string) string {
+	if n == 1 {
+		return "1 " + noun
+	}
+	return strconv.Itoa(n) + " " + noun + "s"
 }
 
 func (s *Site) previewCommand() cli.Command {
