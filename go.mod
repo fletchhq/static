@@ -3,6 +3,7 @@ module github.com/fletchhq/static
 go 1.27
 
 require (
+	github.com/andybalholm/brotli v1.3.0
 	github.com/fletchhq/fletch/ax v0.3.0
 	github.com/fletchhq/fletch/cli v0.3.0
 	github.com/fletchhq/fletch/router v0.3.0

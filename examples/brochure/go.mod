@@ -11,6 +11,7 @@ require (
 )
 
 require (
+	github.com/andybalholm/brotli v1.3.0 // indirect
 	github.com/coder/websocket v1.8.15 // indirect
 	github.com/fletchhq/fletch/alpine v0.3.0 // indirect
 	github.com/fletchhq/fletch/assets v0.3.0 // indirect
