@@ -18,6 +18,9 @@ type PreviewOptions struct {
 	Base string
 	// Slash is the export's policy; it picks Cloudflare's html_handling.
 	Slash SlashPolicy
+	// Backend overrides the backend of a split export's _fletch/static.json
+	// for the paths the host proxies.
+	Backend string
 }
 
 // Preview returns a handler that serves an export the way its host would:
@@ -58,6 +61,11 @@ func Preview(fsys fs.FS, o PreviewOptions) (http.Handler, error) {
 			return nil, err
 		}
 	}
+	px, err := newPreviewProxy(h.fsys, o.Backend, h.base)
+	if err != nil {
+		return nil, err
+	}
+	h.proxy = px
 	return h, nil
 }
 
@@ -75,9 +83,14 @@ type previewHandler struct {
 	redirects []previewRedirect
 	headers   []headerBlock
 	vercel    *vercelPreview
+	proxy     *previewProxy
 }
 
 func (h *previewHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if h.proxy != nil && h.proxy.match(r.URL.Path) {
+		h.proxy.ServeHTTP(w, r)
+		return
+	}
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		w.Header().Set("Allow", "GET, HEAD")
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -100,7 +113,7 @@ func (h *previewHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if !ok || (h.target == "netlify" && !rd.force && file != "") {
 			continue
 		}
-		if rd.status == http.StatusOK && h.target == "netlify" {
+		if rd.status == http.StatusOK {
 			if f, _ := h.resolve(strings.TrimPrefix(to, h.base)); f != "" {
 				h.serve(w, r, f, http.StatusOK, nil)
 				return

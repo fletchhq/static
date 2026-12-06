@@ -5,6 +5,6 @@
     "path": "/counter",
     "route": "counter /counter",
     "message": "Live route /counter needs a server and cannot be exported",
-    "hint": "Exclude it with static.Exclude, or serve it from a Fletch server (hybrid mode)"
+    "hint": "If this site has a backend, add static.Backend(\"https://app.example.com\") (see docs/static.md#split-deploy); otherwise exclude /counter"
   }
 ]

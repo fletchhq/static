@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "site": "https://example.com",
+  "backend": "https://app.example.com",
+  "topology": "separate",
+  "credentials": true,
+  "proto": 2,
+  "build": "b1",
+  "live": [
+    {
+      "name": "counter",
+      "path": "/counter",
+      "page": "/counter",
+      "endpoint": "https://app.example.com/_fletch/live/counter",
+      "fp": "f00dfeedc0ffee01",
+      "mode": "render"
+    }
+  ],
+  "dynamic": [
+    "/app/*"
+  ],
+  "proxy": []
+}

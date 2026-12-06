@@ -35,6 +35,8 @@ type page struct {
 	body   []byte
 	csp    cspPage
 	file   string
+
+	backendForms bool
 }
 
 type link struct {
@@ -68,6 +70,14 @@ type exporter struct {
 	links     []link
 	csp       string
 	pagefind  string
+
+	split        *splitState
+	rewrites     []RedirectRule
+	allRoutes    []*route
+	shells       []shellRef
+	forms        []formRef
+	backendLinks []link
+	rewritten    int
 }
 
 func (s *Site) newExporter(o ExportOptions) (*exporter, error) {
@@ -134,6 +144,7 @@ func (s *Site) newExporter(o ExportOptions) (*exporter, error) {
 			return nil, fmt.Errorf("static: Redirect(%q): status %d is not 301, 302, 303, 307 or 308", r.From, r.Status)
 		}
 	}
+	e.resolveSplit()
 	return e, nil
 }
 
@@ -159,6 +170,12 @@ func normalizeBase(b string) string {
 // Report is returned even when the export fails; an error diagnostic makes
 // the error wrap ErrExport.
 func (s *Site) Export(ctx context.Context, o ExportOptions) (*Report, error) {
+	return s.export(ctx, o, true)
+}
+
+// export is Export; prove false skips the in-process proofs, for a backend
+// that runs in another process and is verified over the network instead.
+func (s *Site) export(ctx context.Context, o ExportOptions, prove bool) (*Report, error) {
 	start := time.Now()
 	e, err := s.newExporter(o)
 	if err != nil {
@@ -176,8 +193,25 @@ func (s *Site) Export(ctx context.Context, o ExportOptions) (*Report, error) {
 		}
 		e.compare(built, second)
 	}
+	e.checkRewriteTargets()
+	if e.split != nil {
+		e.reportRewrites()
+		if prove {
+			e.prove(ctx)
+		}
+	}
 	for _, c := range s.cfg.checks {
 		e.diags.appendAll(c(ctx, built))
+	}
+	if o.VerifyBackend {
+		if built.Split == nil {
+			return nil, errors.New("static: VerifyBackend needs static.Backend or a Backend URL")
+		}
+		vr, err := VerifyBackend(ctx, VerifyOptions{Manifest: built.Split, RequireBuildMatch: o.RequireBuildMatch})
+		if vr == nil {
+			return nil, err
+		}
+		e.diags.appendAll(vr.Diagnostics)
 	}
 
 	out := cmpOr(o.Out, "dist")
@@ -258,6 +292,12 @@ func (e *exporter) accept(p string, r *route, source string, res response) {
 		e.diags.add(diagSpec{code: CodeSetCookie, severity: ax.SeverityError, route: label, path: p, meta: res.meta,
 			message: "GET " + p + " sets cookie " + c.Name + "; a static host cannot send it",
 			hint:    "Skip the cookie when static.Exporting(ctx) is true, or exclude the page"})
+	}
+	if e.split != nil && r != nil && r.info.Kind == "live" && (res.status == http.StatusUnauthorized || res.status == http.StatusForbidden || isRedirect(res.status)) {
+		e.diags.add(diagSpec{code: CodeShellAuth, severity: ax.SeverityError, route: label, path: p, meta: res.meta,
+			message: fmt.Sprintf("Live shell %s answered %d at export; its Mount needs a user or redirects", p, res.status),
+			hint:    "Use static.LiveShell(" + quote(cmpOr(r.info.Name, r.info.Path)) + ", static.Empty) or check live.IsShell(ctx) in Mount"})
+		return
 	}
 	if rd, ok := e.redirectFrom(p, res); ok {
 		e.redirects = append(e.redirects, rd)
@@ -370,12 +410,18 @@ func (e *exporter) scan(pg *page) {
 	case pg.html:
 		pg.facts = scanHTML(pg.body)
 		refs = pg.facts.refs
-		if pg.facts.live {
+		if pg.facts.live && e.split == nil {
 			e.diags.add(diagSpec{code: CodeLive, severity: ax.SeverityError, route: pg.route.label(), path: from, meta: pg.res.meta,
 				message: from + " renders a Live root (data-f-live), which needs a server",
 				hint:    "Exclude the page, or render it without Live when static.Exporting(ctx) is true"})
 		}
+		if e.split != nil {
+			e.checkShells(pg)
+		}
 		for _, action := range pg.facts.csrfForms {
+			if e.split != nil {
+				continue
+			}
 			if _, _, same := e.sameOrigin(e.pageURL(from, true), action); same {
 				e.diags.add(diagSpec{code: CodeCSRF, severity: ax.SeverityError, route: pg.route.label(), path: from, meta: pg.res.meta,
 					message: "form posting to " + cmpOr(action, from) + " carries a CSRF token; no server will accept it",
@@ -464,6 +510,10 @@ func (e *exporter) crawl(ctx context.Context) {
 				continue
 			}
 			tried[l.target] = true
+			if e.split.dynamic(l.target) {
+				e.backendLinks = append(e.backendLinks, l)
+				continue
+			}
 			if e.excluded(l.target) {
 				e.diags.add(diagSpec{code: CodeNotPublic, severity: ax.SeverityError, path: l.from,
 					message: l.from + " links to " + l.target + ", which static.Exclude leaves out",
@@ -471,15 +521,20 @@ func (e *exporter) crawl(ctx context.Context) {
 				continue
 			}
 			r := e.routeFor(l.target)
-			if r != nil && r.info.Kind == "live" {
+			if r != nil && r.info.Kind == "live" && e.split == nil {
 				e.diags.add(diagSpec{code: CodeLive, severity: ax.SeverityError, route: r.label(), path: l.from,
-					message: l.from + " links to Live route " + l.target + ", which needs a server"})
+					message: l.from + " links to Live route " + l.target + ", which needs a server",
+					hint:    liveHint(r)})
 				continue
 			}
 			if r != nil && !r.public() {
+				hint := "Link only to public pages from a static site"
+				if e.split != nil {
+					hint = dynamicHint(l.target)
+				}
 				e.diags.add(diagSpec{code: CodeNotPublic, severity: ax.SeverityError, route: r.label(), path: l.from,
 					message: l.from + " links to " + l.target + ", which runs " + r.info.Authorize.Method,
-					hint:    "Link only to public pages from a static site"})
+					hint:    hint})
 				continue
 			}
 			pending[l.target] = l
@@ -544,6 +599,11 @@ func (e *exporter) resolves(p string) bool {
 	if e.extraSet[t] || e.extraSet[t+".html"] || e.extraSet[path.Join(t, "index.html")] {
 		return true
 	}
+	for _, r := range e.rewrites {
+		if globMatch(r.From, p) || r.From == p {
+			return true
+		}
+	}
 	for _, r := range e.allRedirects() {
 		if r.From == p {
 			return true
@@ -581,6 +641,9 @@ func (e *exporter) checkFragments() {
 
 func (e *exporter) postProcess() {
 	for _, pg := range e.htmlPages() {
+		if e.split != nil {
+			pg.body = e.rewriteForBackend(pg)
+		}
 		body := pg.body
 		if e.base != "" {
 			for _, lit := range pg.facts.jsPaths {
@@ -593,6 +656,9 @@ func (e *exporter) postProcess() {
 		var issues []cspIssue
 		pg.csp, issues = rewriteCSP(body, pg.res.header, e.site, e.cfg.cspStrict)
 		pg.body = pg.csp.body
+		if e.split != nil {
+			issues = append(issues, e.splitCSP(pg)...)
+		}
 		for _, is := range issues {
 			e.diags.add(diagSpec{code: is.code, severity: is.severity, route: pg.route.label(), path: pg.url, meta: pg.res.meta,
 				message: is.message, hint: is.hint})
@@ -667,6 +733,8 @@ func (e *exporter) assemble() *Built {
 	if e.target.Name() == "github-pages" {
 		b.CNAME = ghCNAME(e.opts.CNAME, e.site.String(), e.hasURL)
 	}
+	b.Rewrites = e.rewrites
+	e.addManifest(b)
 	e.checkCollisions(b)
 	b.Headers = e.headerRules(b)
 	e.checkLimits(b)

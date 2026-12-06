@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -15,7 +16,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/ax"
 	"github.com/fletchhq/fletch/cli"
 )
 
@@ -23,16 +23,17 @@ import (
 // outside the output directory, for the dev dashboard and agents.
 const LastExportFile = ".fletch/static/last-export.json"
 
-// Commands returns the export and preview commands, for app.Command.
+// Commands returns the export, preview, verify-backend and topology
+// commands, for app.Command.
 func (s *Site) Commands() []cli.Command {
-	return []cli.Command{s.exportCommand(), s.previewCommand()}
+	return []cli.Command{s.exportCommand(), s.previewCommand(), s.verifyCommand(), s.topologyCommand()}
 }
 
 func (s *Site) exportCommand() cli.Command {
 	return cli.Command{
 		Name:    "export",
 		Summary: "Render the site to static files for a host",
-		Usage:   "export [--out dist] [--target cloudflare|vercel|netlify|github-pages|plain] [--url URL] [--verify] [--json]",
+		Usage:   "export [--out dist] [--target cloudflare|vercel|netlify|github-pages|plain] [--url URL] [--backend URL] [--verify-backend] [--verify] [--json]",
 		BuiltIn: true,
 		Flags: func(fs *flag.FlagSet) {
 			fs.String("out", "dist", "output directory")
@@ -54,6 +55,10 @@ func (s *Site) exportCommand() cli.Command {
 			fs.Bool("pagefind", false, "also run the pagefind binary (must be on PATH) over the export")
 			fs.Bool("serve", false, "preview the export after writing it")
 			fs.Int("port", 4321, "preview port (with --serve)")
+			fs.String("backend", "", "split deploy: the backend origin (default: static.Backend, then $FLETCH_BACKEND_URL); with --serve, auto starts this app as the backend")
+			fs.Bool("verify-backend", false, "split deploy: check the deployed backend over the network before writing (S031-S036)")
+			fs.Bool("require-build-match", false, "with --verify-backend, a backend on another build is an error (S032)")
+			fs.Bool("cross-site", false, "with --serve --backend auto, put the backend on another site (127.0.0.1) to reproduce S021")
 		},
 		Run: s.runExport,
 	}
@@ -76,10 +81,17 @@ func (s *Site) runExport(ctx context.Context, c *cli.Context) error {
 		Drafts: c.Bool("drafts"), NoIndex: c.Bool("noindex"), Verify: c.Bool("verify"), Allow: allow,
 		DryRun: c.Bool("dry-run"), PageTimeout: c.Duration("page-timeout"),
 		VercelJSON: c.Bool("vercel-json"), CNAME: c.String("cname"), Pagefind: c.Bool("pagefind"),
+		Backend: c.String("backend"), VerifyBackend: c.Bool("verify-backend"), RequireBuildMatch: c.Bool("require-build-match"),
+	}
+	if o.Backend == "auto" {
+		if !c.Bool("serve") || o.DryRun {
+			return fmt.Errorf("%w: --backend auto needs --serve", cli.ErrUsage)
+		}
+		return s.previewAuto(ctx, c, o, c.Int("port"), c.Bool("cross-site"), jsonOut)
 	}
 	rep, err := s.Export(ctx, o)
 	if rep == nil {
-		if err != nil && (o.VercelJSON || o.CNAME != "" || o.Pagefind) {
+		if err != nil && (o.VercelJSON || o.CNAME != "" || o.Pagefind || o.VerifyBackend) {
 			return fmt.Errorf("%w: %v", cli.ErrUsage, err)
 		}
 		return err
@@ -104,22 +116,26 @@ func (s *Site) runExport(ctx context.Context, c *cli.Context) error {
 	}
 
 	if !o.DryRun {
-		if err := s.hostStep(c, t.Name(), o.Out, jsonOut); err != nil {
+		if err := s.hostStep(c, t.Name(), o.Out, jsonOut, rep); err != nil {
 			return err
 		}
 	}
 	if c.Bool("serve") && !o.DryRun {
-		return servePreview(ctx, c.Stdout, o.Out, PreviewOptions{Target: t.Name(), Base: rep.Base, Slash: s.cfg.slash}, c.Int("port"), jsonOut)
+		return servePreview(ctx, c.Stdout, o.Out, PreviewOptions{Target: t.Name(), Base: rep.Base, Slash: s.cfg.slash, Backend: o.Backend}, c.Int("port"), jsonOut)
 	}
 	return nil
 }
 
 // hostStep prints or creates the project file a host needs next to the
 // export: wrangler.jsonc, netlify.toml or the Pages workflow.
-func (s *Site) hostStep(c *cli.Context, target, out string, jsonOut bool) error {
+func (s *Site) hostStep(c *cli.Context, target, out string, jsonOut bool, rep *Report) error {
+	var proxy []string
+	if rep.Split != nil {
+		proxy = rep.Split.Proxy
+	}
 	switch target {
 	case "cloudflare":
-		return s.wranglerStep(c, out, jsonOut)
+		return s.wranglerStep(c, out, jsonOut, proxy)
 	case "netlify":
 		return netlifyStep(c, out, jsonOut)
 	case "github-pages":
@@ -172,11 +188,15 @@ func reportCreated(c *cli.Context, st cli.Style, file string, created bool, err 
 	return nil
 }
 
-func (s *Site) wranglerStep(c *cli.Context, out string, jsonOut bool) error {
+func (s *Site) wranglerStep(c *cli.Context, out string, jsonOut bool, proxy []string) error {
 	st := cli.StyleFor(c.Stdout)
 	if !c.Bool("write-config") {
 		if !jsonOut {
-			if _, err := os.Stat("wrangler.jsonc"); err != nil {
+			_, err := os.Stat("wrangler.jsonc")
+			switch {
+			case len(proxy) > 0:
+				fmt.Fprintf(c.Stdout, "\n  %s\n%s\n", st.Dim("wrangler.jsonc main and assets for the generated "+WorkerFile+" (or run with --write-config):"), WranglerProxy(out, s.cfg.slash, proxy))
+			case err != nil:
 				fmt.Fprintf(c.Stdout, "\n  %s\n%s\n", st.Dim("wrangler.jsonc assets block (or run with --write-config):"), WranglerAssets(out, s.cfg.slash))
 			}
 		}
@@ -186,7 +206,7 @@ func (s *Site) wranglerStep(c *cli.Context, out string, jsonOut bool) error {
 	if err != nil {
 		return err
 	}
-	file, created, err := WriteWranglerConfig(wd, workerName(filepath.Base(wd)), time.Now().Format(time.DateOnly), out, s.cfg.slash)
+	file, created, err := WriteWranglerConfig(wd, workerName(filepath.Base(wd)), time.Now().Format(time.DateOnly), out, s.cfg.slash, proxy...)
 	if err != nil {
 		return err
 	}
@@ -234,30 +254,7 @@ func printReport(w io.Writer, rep *Report) {
 	fmt.Fprintf(w, "\n  %s %s %s\n", st.Bold(st.Magenta("fletch static")), st.Dim(rep.Target), st.Dim("→ "+rep.Out))
 	fmt.Fprintf(w, "  %s %s · %s · %s · %s · CSP %s · %sms\n", verb, count(pages, "page"), count(len(rep.Files), "file"),
 		count(len(rep.Redirects), "redirect"), count(rules, "header rule"), rep.CSP, strconv.FormatFloat(rep.Timings.TotalMS, 'f', 0, 64))
-	for _, d := range rep.Diagnostics {
-		sev := string(d.Severity)
-		switch {
-		case d.Allowed:
-			sev = st.Yellow("allowed")
-		case d.Severity == ax.SeverityError:
-			sev = st.Red(sev)
-		case d.Severity == ax.SeverityWarning:
-			sev = st.Yellow(sev)
-		default:
-			sev = st.Cyan(sev)
-		}
-		where := d.Path
-		if d.File != "" {
-			where = d.File
-			if d.Line > 0 {
-				where += ":" + strconv.Itoa(d.Line)
-			}
-		}
-		fmt.Fprintf(w, "  %s %s %s %s\n", sev, st.Bold(d.Code), where, d.Message)
-		if d.Hint != "" {
-			fmt.Fprintf(w, "      %s\n", st.Dim(d.Hint))
-		}
-	}
+	printDiagnostics(w, rep.Diagnostics)
 	for _, n := range rep.Notes {
 		fmt.Fprintf(w, "  %s %s\n", st.Dim("note"), n)
 	}
@@ -277,21 +274,30 @@ func (s *Site) previewCommand() cli.Command {
 	return cli.Command{
 		Name:    "preview",
 		Summary: "Serve an export with the host's redirect, header and 404 rules",
-		Usage:   "preview [--target cloudflare|vercel|netlify|github-pages|plain] [--port 4321] [--base /repo] [--json] [dir]",
+		Usage:   "preview [--target cloudflare|vercel|netlify|github-pages|plain] [--port 4321] [--base /repo] [--backend URL|auto] [--json] [dir]",
 		BuiltIn: true,
 		Flags: func(fs *flag.FlagSet) {
 			fs.String("target", "cloudflare", "host to emulate: "+strings.Join(TargetNames, ", "))
 			fs.Int("port", 4321, "port to listen on (the next free one if taken)")
 			fs.String("base", "", "path prefix the site is served under")
 			fs.Bool("json", false, "print the address as JSON")
+			fs.String("backend", "", "split deploy: the backend the host's proxy rules forward to (default: from _fletch/static.json); auto starts this app as the backend and exports against it")
+			fs.Bool("cross-site", false, "with --backend auto, put the backend on another site (127.0.0.1) to reproduce S021")
 		},
 		Run: func(ctx context.Context, c *cli.Context) error {
+			if c.String("backend") == "auto" {
+				t, err := TargetByName(c.String("target"))
+				if err != nil {
+					return fmt.Errorf("%w: %v", cli.ErrUsage, err)
+				}
+				return s.previewAuto(ctx, c, ExportOptions{Target: t, Base: c.String("base")}, c.Int("port"), c.Bool("cross-site"), c.Bool("json"))
+			}
 			dir := cmpOr(c.Arg(0), "dist")
 			if st, err := os.Stat(dir); err != nil || !st.IsDir() {
 				return fmt.Errorf("static: %s is not a directory; run export first", dir)
 			}
 			fsys := os.DirFS(dir)
-			return servePreview(ctx, c.Stdout, dir, PreviewOptions{Target: c.String("target"), Base: c.String("base"), Slash: inferSlash(fsys)}, c.Int("port"), c.Bool("json"))
+			return servePreview(ctx, c.Stdout, dir, PreviewOptions{Target: c.String("target"), Base: c.String("base"), Slash: inferSlash(fsys), Backend: c.String("backend")}, c.Int("port"), c.Bool("json"))
 		},
 	}
 }
@@ -322,28 +328,46 @@ func inferSlash(fsys fs.FS) SlashPolicy {
 }
 
 func servePreview(ctx context.Context, w io.Writer, dir string, o PreviewOptions, port int, jsonOut bool) error {
-	h, err := Preview(os.DirFS(dir), o)
+	ln, err := cli.ListenFree("127.0.0.1:" + strconv.Itoa(port))
 	if err != nil {
 		return err
 	}
-	ln, err := cli.ListenFree("127.0.0.1:" + strconv.Itoa(port))
+	return servePreviewOn(ctx, w, ln, dir, o, jsonOut, nil)
+}
+
+// servePreviewOn serves dir on ln until ctx ends. ready, when set, runs
+// once the server accepts connections.
+func servePreviewOn(ctx context.Context, w io.Writer, ln net.Listener, dir string, o PreviewOptions, jsonOut bool, ready func()) error {
+	h, err := Preview(os.DirFS(dir), o)
 	if err != nil {
+		ln.Close()
 		return err
 	}
 	u, _ := cli.LocalURL(ln.Addr().String())
 	u = strings.TrimSuffix(u, "/") + normalizeBase(o.Base) + "/"
 	target := cmpOr(o.Target, "cloudflare")
 	if jsonOut {
-		if err := json.NewEncoder(w).Encode(map[string]string{"url": u, "target": target, "dir": dir}); err != nil {
+		info := map[string]string{"url": u, "target": target, "dir": dir}
+		if o.Backend != "" {
+			info["backend"] = o.Backend
+		}
+		if err := json.NewEncoder(w).Encode(info); err != nil {
 			ln.Close()
 			return err
 		}
 	} else {
 		st := cli.StyleFor(w)
-		fmt.Fprintf(w, "\n  %s %s\n\n  %s  %s  %s\n  %s  %s\n\n", st.Bold(st.Magenta("fletch static preview")), st.Dim(target),
-			st.Green("➜"), st.Bold("Local:"), st.Cyan(u), " ", st.Dim("Serving "+dir+" with "+target+" rules · Ctrl+C to stop"))
+		fmt.Fprintf(w, "\n  %s %s\n\n  %s  %s  %s\n", st.Bold(st.Magenta("fletch static preview")), st.Dim(target),
+			st.Green("➜"), st.Bold("Local:"), st.Cyan(u))
+		if o.Backend != "" {
+			fmt.Fprintf(w, "  %s  %s  %s\n", st.Green("➜"), st.Bold("Backend:"), st.Cyan(o.Backend))
+		}
+		fmt.Fprintf(w, "  %s  %s\n\n", " ", st.Dim("Serving "+dir+" with "+target+" rules · Ctrl+C to stop"))
 	}
 	srv := &http.Server{Handler: h, ReadHeaderTimeout: 10 * time.Second}
+	if ready != nil {
+		go ready()
+	}
 	go func() {
 		<-ctx.Done()
 		sctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)

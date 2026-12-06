@@ -19,6 +19,8 @@ type Report struct {
 	Redirects   []RedirectRule `json:"redirects"`
 	Headers     []HeaderRule   `json:"headers"`
 	CSP         string         `json:"csp"`
+	Rewrites    []RedirectRule `json:"rewrites,omitempty"`
+	Split       *Manifest      `json:"split,omitempty"`
 	Diagnostics []Diagnostic   `json:"diagnostics"`
 	Notes       []string       `json:"notes,omitempty"`
 	Timings     Timings        `json:"timings"`
@@ -68,7 +70,8 @@ func (e *exporter) report(b *Built, out string, tm timings) *Report {
 		Target: e.target.Name(), URL: b.URL, Base: b.Base, Out: out, DryRun: e.opts.DryRun,
 		Pages: []PageReport{}, Files: []FileReport{}, Redirects: b.Redirects, Headers: b.Headers,
 		CSP: e.csp, Diagnostics: e.diags.sorted(e.opts.Allow), Notes: e.notes,
-		Timings: Timings{PlanMS: ms(tm.plan), RenderMS: ms(tm.render)},
+		Timings:  Timings{PlanMS: ms(tm.plan), RenderMS: ms(tm.render)},
+		Rewrites: b.Rewrites, Split: b.Split,
 	}
 	if r.Redirects == nil {
 		r.Redirects = []RedirectRule{}

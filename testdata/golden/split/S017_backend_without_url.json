@@ -1,0 +1,8 @@
+[
+  {
+    "code": "S017",
+    "severity": "error",
+    "message": "static.Backend has no URL",
+    "hint": "Pass the backend origin to static.Backend, run export with --backend, or set $FLETCH_BACKEND_URL"
+  }
+]

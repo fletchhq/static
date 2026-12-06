@@ -36,7 +36,7 @@ func (vercelTarget) Limits() Limits {
 
 func (t vercelTarget) ruleCount(b *Built) int {
 	if t.json {
-		return len(vercelRedirectsJSON(b)) + len(vercelHeadersJSON(b))
+		return len(vercelRedirectsJSON(b)) + len(vercelHeadersJSON(b)) + len(vercelRewritesJSON(b))
 	}
 	return len(vercelRoutes(b))
 }
@@ -135,7 +135,9 @@ func vercelRoutes(b *Built) []vercelRoute {
 	for _, r := range b.Headers {
 		routes = append(routes, vercelRoute{Src: vercelHeaderRegexp(withBase(b.Base, r.Path)), Headers: joinHeaders(r.Headers), Continue: true})
 	}
+	routes = append(routes, vercelProxyRoutes(b)...)
 	routes = append(routes, vercelRoute{Handle: "filesystem"})
+	routes = append(routes, vercelRewriteRoutes(b)...)
 	if _, ok := b.File("404.html"); ok {
 		routes = append(routes, vercelRoute{Src: "/(.*)", Dest: "/404.html", Status: 404})
 	}
@@ -236,6 +238,7 @@ type vercelJSONDoc struct {
 	TrailingSlash bool                 `json:"trailingSlash"`
 	Redirects     []vercelJSONRedirect `json:"redirects,omitempty"`
 	Headers       []vercelJSONHeaders  `json:"headers,omitempty"`
+	Rewrites      []vercelJSONRewrite  `json:"rewrites,omitempty"`
 }
 
 func vercelJSON(b *Built) vercelJSONDoc {
@@ -245,6 +248,7 @@ func vercelJSON(b *Built) vercelJSONDoc {
 		TrailingSlash: b.Slash == Always,
 		Redirects:     vercelRedirectsJSON(b),
 		Headers:       vercelHeadersJSON(b),
+		Rewrites:      vercelRewritesJSON(b),
 	}
 }
 

@@ -1,0 +1,23 @@
+[
+  {
+    "code": "S018",
+    "severity": "error",
+    "path": "/_fletch/contract",
+    "message": "GET /_fletch/contract from https://example.com answered Access-Control-Allow-Origin \"\"",
+    "hint": "Add https://example.com to fletch.StaticFrontend.Origins (or $FLETCH_STATIC_ORIGINS)"
+  },
+  {
+    "code": "S018",
+    "severity": "error",
+    "path": "/_fletch/live/counter",
+    "message": "Live probe of /_fletch/live/counter over WebSocket from https://example.com failed: bad status",
+    "hint": "Add https://example.com to fletch.StaticFrontend.Origins, and let the endpoint's middleware pass WebSocket upgrades"
+  },
+  {
+    "code": "S018",
+    "severity": "error",
+    "path": "/_fletch/live/counter",
+    "message": "middleware on /_fletch/live/counter refused a POST from https://example.com (403: forbidden)",
+    "hint": "Use fletch.CSRF, which accepts StaticFrontend origins on Live endpoints, or let the middleware pass them"
+  }
+]

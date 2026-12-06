@@ -1,0 +1,8 @@
+[
+  {
+    "code": "S025",
+    "severity": "error",
+    "message": "backend http://app.example.com is http, but the site https://example.com is https; browsers block it as mixed content",
+    "hint": "Serve the backend over https"
+  }
+]

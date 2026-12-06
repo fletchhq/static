@@ -1,0 +1,9 @@
+[
+  {
+    "code": "S016",
+    "severity": "error",
+    "path": "/billing/*",
+    "message": "static.Dynamic(\"/billing/*\") matches no backend route",
+    "hint": "Fix the glob, or add the route to the backend"
+  }
+]

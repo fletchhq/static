@@ -1,0 +1,9 @@
+[
+  {
+    "code": "S034",
+    "severity": "error",
+    "path": "/counter",
+    "message": "Live probe of http://backend.test/_fletch/live/counter failed over WebSocket (bad status)",
+    "hint": "Check that the backend serves /_fletch/live/* and that nothing in front of it blocks the join"
+  }
+]

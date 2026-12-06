@@ -1,0 +1,8 @@
+[
+  {
+    "code": "S017",
+    "severity": "error",
+    "message": "static.LiveShell(\"dashboard\") names no Live route",
+    "hint": "Use the name or path of a page mounted with fletch.MountLive"
+  }
+]

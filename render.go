@@ -10,6 +10,8 @@ import (
 	"net/url"
 	"sync"
 	"time"
+
+	"github.com/fletchhq/fletch/router"
 )
 
 // recorder is a buffered ResponseWriter. It implements http.Flusher so a
@@ -72,7 +74,11 @@ func (e *exporter) fetch(ctx context.Context, p, accept string) response {
 	u.Path = p
 	u.RawPath = ""
 	req := httptest.NewRequest(http.MethodGet, u.String(), nil)
-	req = req.WithContext(withRenderState(ctx, st))
+	rctx := withRenderState(ctx, st)
+	if e.split != nil {
+		rctx = router.WithExport(rctx, e.exportInfo(p))
+	}
+	req = req.WithContext(rctx)
 	req.Host = e.reqHost
 	if e.site.Scheme == "https" {
 		req.TLS = &tls.ConnectionState{HandshakeComplete: true, ServerName: e.site.Hostname()}

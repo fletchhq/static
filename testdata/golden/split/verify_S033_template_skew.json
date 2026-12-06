@@ -1,0 +1,9 @@
+[
+  {
+    "code": "S033",
+    "severity": "error",
+    "path": "/counter",
+    "message": "backend serves a different counter template (fp 0123456789abcdef) than the shell on /counter was built from (fp f00dfeedc0ffee01)",
+    "hint": "Deploy backend and static from the same build"
+  }
+]

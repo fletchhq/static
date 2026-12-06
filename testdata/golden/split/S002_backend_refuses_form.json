@@ -1,0 +1,9 @@
+[
+  {
+    "code": "S002",
+    "severity": "error",
+    "path": "/contact",
+    "message": "the backend refuses a POST to /contact from https://example.com without a CSRF token (403: forbidden)",
+    "hint": "Add \"/contact\" to fletch.StaticFrontend.Forms on the backend, or make it a Live form"
+  }
+]

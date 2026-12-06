@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -75,6 +76,11 @@ type Built struct {
 	Headers   []HeaderRule   `json:"headers"`
 	// CNAME is the custom domain a GitHub Pages export writes to CNAME.
 	CNAME string `json:"cname,omitempty"`
+	// Rewrites are static.Rewrite rules: status-200 host rewrites.
+	Rewrites []RedirectRule `json:"rewrites,omitempty"`
+	// Split describes the backend of a split deploy, and the proxy rules
+	// a target writes for it. It is nil without static.Backend.
+	Split *Manifest `json:"split,omitempty"`
 	// HostFiles holds public/_redirects and public/_headers, which a target
 	// merges with its generated rules or copies verbatim.
 	HostFiles map[string][]byte `json:"-"`
@@ -155,7 +161,9 @@ func (plainTarget) Write(_ context.Context, s *Built, out *os.Root) error {
 		Files     []entry        `json:"files"`
 		Redirects []RedirectRule `json:"redirects"`
 		Headers   []HeaderRule   `json:"headers"`
-	}{URL: s.URL, Base: s.Base, Files: []entry{}, Redirects: s.Redirects, Headers: s.Headers}
+		Rewrites  []RedirectRule `json:"rewrites,omitempty"`
+		Split     *Manifest      `json:"split,omitempty"`
+	}{URL: s.URL, Base: s.Base, Files: []entry{}, Redirects: s.Redirects, Headers: s.Headers, Rewrites: s.Rewrites, Split: s.Split}
 	for _, f := range s.Files {
 		m.Files = append(m.Files, entry{f.Path, f.URL, f.Kind})
 	}
@@ -167,6 +175,9 @@ func (plainTarget) Write(_ context.Context, s *Built, out *os.Root) error {
 	}
 	b, err := json.MarshalIndent(m, "", "  ")
 	if err != nil {
+		return err
+	}
+	if err := writePlainSnippets(s, out); err != nil {
 		return err
 	}
 	return out.WriteFile("static-manifest.json", append(b, '\n'), 0o644)
@@ -194,16 +205,23 @@ func (cloudflareTarget) Limits() Limits {
 }
 
 func (cloudflareTarget) Write(_ context.Context, s *Built, out *os.Root) error {
-	return writeRuleFiles(s, out)
+	if err := writeRuleFiles(s, out, nil); err != nil {
+		return err
+	}
+	return writeCloudflareWorker(s, out)
 }
 
 // writeRuleFiles writes the files with _redirects and _headers, the rule
 // files Cloudflare and Netlify share.
-func writeRuleFiles(s *Built, out *os.Root) error {
+func writeRuleFiles(s *Built, out *os.Root, first []string) error {
 	if err := writeFiles(out, s.Files); err != nil {
 		return err
 	}
-	if b := mergeHostFile(cloudflareRedirects(s), s.HostFiles["_redirects"]); len(b) > 0 {
+	gen := cloudflareRedirects(s)
+	if len(first) > 0 {
+		gen = append([]byte(strings.Join(first, "\n")+"\n"), gen...)
+	}
+	if b := mergeHostFile(gen, s.HostFiles["_redirects"]); len(b) > 0 {
 		if err := out.WriteFile("_redirects", b, 0o644); err != nil {
 			return err
 		}
@@ -236,7 +254,7 @@ func mergeHostFile(generated, public []byte) []byte {
 // each page source and Cloudflare's :splat syntax.
 func cfRedirectLines(s *Built) []string {
 	var lines []string
-	for _, r := range s.Redirects {
+	for _, r := range append(slices.Clone(s.Redirects), s.Rewrites...) {
 		from := withBase(s.Base, r.From)
 		to := withBase(s.Base, r.To)
 		if strings.HasSuffix(from, "/*") && strings.HasSuffix(to, "*") {
@@ -298,9 +316,15 @@ func WranglerAssets(dir string, slash SlashPolicy) string {
 }
 
 // WriteWranglerConfig creates projectDir/wrangler.jsonc with the assets
-// block. It never overwrites a file: created is false when one exists.
-func WriteWranglerConfig(projectDir, name, compatDate, outDir string, slash SlashPolicy) (file string, created bool, err error) {
+// block, or with WranglerProxy when proxy lists the globs of a proxied
+// split export. It never overwrites a file: created is false when one
+// exists.
+func WriteWranglerConfig(projectDir, name, compatDate, outDir string, slash SlashPolicy, proxy ...string) (file string, created bool, err error) {
 	file = projectDir + string(os.PathSeparator) + "wrangler.jsonc"
-	body := fmt.Sprintf("{\n  \"name\": %q,\n  \"compatibility_date\": %q,\n%s\n}\n", name, compatDate, WranglerAssets(outDir, slash))
+	block := WranglerAssets(outDir, slash)
+	if len(proxy) > 0 {
+		block = WranglerProxy(outDir, slash, proxy)
+	}
+	body := fmt.Sprintf("{\n  \"name\": %q,\n  \"compatibility_date\": %q,\n%s\n}\n", name, compatDate, block)
 	return createFile(file, body)
 }

@@ -27,6 +27,27 @@ const (
 	CodeHeaderLost       = "S014" // the target cannot express a header
 	CodeContentType      = "S015" // Content-Type and file extension disagree
 	CodeNotPublic        = "S016" // an exported or linked page needs auth or is excluded
+
+	// Split deploy (static.Backend): export-time proofs.
+	CodeSplitConfig   = "S017" // a split-deploy option names nothing or is malformed
+	CodeLiveEndpoint  = "S018" // the backend does not serve a shell's Live endpoint or contract for the site
+	CodeCORS          = "S019" // the Live endpoint's CORS preflight does not allow the site
+	CodeRewritten     = "S020" // links and forms were rewritten to the backend (info)
+	CodeCrossSite     = "S021" // Credentials with a backend on another site
+	CodeTargetSplit   = "S022" // the target cannot proxy or rewrite as asked
+	CodeShellAuth     = "S023" // a Live shell's Mount needs a user or redirects
+	CodeSplitCSP      = "S024" // CSP sources the backend needs (added, or missing under CSPStrict)
+	CodeBackendURL    = "S025" // the backend URL is unusable
+	CodeSplitConflict = "S026" // a path is both Dynamic and exported or rewritten
+	CodeShellLeak     = "S027" // a shell carries a session id or CSRF token
+
+	// Split deploy: network verification (verify-backend).
+	CodeProtocol    = "S031" // the backend speaks another Live protocol
+	CodeBuildSkew   = "S032" // the backend runs another build (warning; error with --require-build-match)
+	CodeTemplate    = "S033" // the backend serves another template than the shell was built from
+	CodeLiveProbe   = "S034" // the Live probe failed over WebSocket (and SSE)
+	CodeProxyRules  = "S035" // the site does not proxy to the backend
+	CodeUnreachable = "S036" // the backend is down or not ready
 )
 
 // ErrExport is wrapped by the error Export returns when an error diagnostic

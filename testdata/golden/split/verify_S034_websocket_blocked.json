@@ -1,0 +1,9 @@
+[
+  {
+    "code": "S034",
+    "severity": "warning",
+    "path": "/counter",
+    "message": "Live probe of http://backend.test/_fletch/live/counter over WebSocket failed (bad status); SSE works, so Live falls back to it",
+    "hint": "Let the host and any proxy in front of the backend pass WebSocket upgrades"
+  }
+]

@@ -1,0 +1,8 @@
+[
+  {
+    "code": "S020",
+    "severity": "info",
+    "message": "rewrote 2 link and form URLs to the backend https://app.example.com",
+    "hint": "Dynamic paths and form posts leave the static site; add static.Proxy() to keep them same-origin"
+  }
+]

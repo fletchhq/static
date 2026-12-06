@@ -20,7 +20,7 @@ func (netlifyTarget) Name() string { return "netlify" }
 func (netlifyTarget) Limits() Limits { return Limits{Headers: true, Redirects: true} }
 
 func (netlifyTarget) Write(_ context.Context, s *Built, out *os.Root) error {
-	return writeRuleFiles(s, out)
+	return writeRuleFiles(s, out, netlifyProxyLines(s))
 }
 
 // NetlifyConfig is the netlify.toml snippet for an export into dir.

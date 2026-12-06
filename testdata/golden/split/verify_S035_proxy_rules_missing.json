@@ -1,0 +1,9 @@
+[
+  {
+    "code": "S035",
+    "severity": "error",
+    "path": "/_fletch/contract",
+    "message": "http://site.test/_fletch/contract answered 404, not the backend's contract; the host's proxy rules are not live",
+    "hint": "Deploy the static site with its generated proxy rules (fletch-proxy.js, _redirects or Vercel routes)"
+  }
+]

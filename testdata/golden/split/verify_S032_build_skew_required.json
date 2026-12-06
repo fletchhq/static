@@ -1,0 +1,9 @@
+[
+  {
+    "code": "S032",
+    "severity": "error",
+    "path": "/_fletch/contract",
+    "message": "backend runs build b2, the static site was exported from build b1",
+    "hint": "Deploy the backend and the static site from the same commit"
+  }
+]

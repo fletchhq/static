@@ -1,0 +1,9 @@
+[
+  {
+    "code": "S026",
+    "severity": "error",
+    "path": "/app/dashboard",
+    "message": "static.Page(\"/app/dashboard\") exports /app/dashboard, which static.Dynamic declares backend-owned",
+    "hint": "A path is served by the static host or the backend, not both; drop one of the two"
+  }
+]

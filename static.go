@@ -89,6 +89,8 @@ type config struct {
 	checks    []Check
 	searchOn  bool
 	search    []search.Option
+	backend   *backendConfig
+	rewrites  []RedirectRule
 }
 
 // URL sets the site's public URL, such as "https://fletch.page". It sets the
@@ -210,6 +212,16 @@ type ExportOptions struct {
 	// Default: the host of the site URL, unless it is a github.io, localhost
 	// or loopback address.
 	CNAME string
+	// Backend overrides the static.Backend URL and turns split mode on
+	// when the Site declares no Backend.
+	Backend string
+	// VerifyBackend checks the deployed backend over the network, as
+	// VerifyBackend does, before anything is written; its diagnostics join
+	// the Report.
+	VerifyBackend bool
+	// RequireBuildMatch makes a backend on another build an error (S032)
+	// under VerifyBackend.
+	RequireBuildMatch bool
 	// Pagefind runs the pagefind binary, which must be on PATH, over the
 	// written site before it replaces the previous export. It writes its own
 	// index to /pagefind/, next to any static.Search index.

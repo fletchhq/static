@@ -1,0 +1,10 @@
+[
+  {
+    "code": "S027",
+    "severity": "error",
+    "path": "/counter",
+    "route": "counter /counter",
+    "message": "/counter has a Live root with a session id (data-f-sid); the backend rendered a session page instead of a shell",
+    "hint": "Mount the page with fletch.MountLive on a Fletch version with split-deploy support, and do not copy the session into the page"
+  }
+]

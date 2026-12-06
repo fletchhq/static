@@ -1,0 +1,16 @@
+[
+  {
+    "code": "S031",
+    "severity": "error",
+    "path": "/_fletch/contract",
+    "message": "backend speaks Live protocol 3, the static site's shells protocol 2",
+    "hint": "Deploy the backend and the static site from the same Fletch version"
+  },
+  {
+    "code": "S031",
+    "severity": "error",
+    "path": "/counter",
+    "message": "backend refused the shell's Live protocol 2 at http://backend.test/_fletch/live/counter",
+    "hint": "Deploy the backend and the static site from the same Fletch version"
+  }
+]

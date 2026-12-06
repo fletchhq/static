@@ -1,0 +1,10 @@
+[
+  {
+    "code": "S018",
+    "severity": "error",
+    "path": "/counter",
+    "route": "counter /counter",
+    "message": "backend has no /_fletch/live/counter for the Live shell on /counter",
+    "hint": "Add fletch.WithStaticFrontend(fletch.StaticFrontend{Origins: []string{\"https://example.com\"}}) to the backend's fletch.New"
+  }
+]

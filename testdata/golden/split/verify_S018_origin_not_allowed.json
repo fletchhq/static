@@ -1,0 +1,16 @@
+[
+  {
+    "code": "S018",
+    "severity": "error",
+    "path": "/_fletch/contract",
+    "message": "backend does not allow the site: GET /_fletch/contract from http://site.test answered Access-Control-Allow-Origin \"\"",
+    "hint": "Add http://site.test to fletch.StaticFrontend.Origins (or $FLETCH_STATIC_ORIGINS) and redeploy the backend"
+  },
+  {
+    "code": "S018",
+    "severity": "error",
+    "path": "/counter",
+    "message": "backend refused a Live join from http://site.test at http://backend.test/_fletch/live/counter",
+    "hint": "Add http://site.test to fletch.StaticFrontend.Origins (or $FLETCH_STATIC_ORIGINS) and redeploy the backend"
+  }
+]

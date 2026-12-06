@@ -64,14 +64,15 @@ func (e *exporter) loadRoutes() error {
 		if info.Host != "" && info.Host != e.host {
 			continue
 		}
-		if info.Kind != "mount" && info.Method != http.MethodGet {
-			continue
-		}
 		pat, err := compilePattern(info.Path)
 		if err != nil {
 			return fmt.Errorf("static: route %s: %w", info.Path, err)
 		}
 		r := &route{info: info, pat: pat}
+		e.allRoutes = append(e.allRoutes, r)
+		if info.Kind != "mount" && info.Method != http.MethodGet {
+			continue
+		}
 		if info.Kind == "mount" {
 			e.mounts = append(e.mounts, r)
 		} else {
@@ -142,6 +143,9 @@ func globMatch(glob, p string) bool {
 }
 
 func (e *exporter) excluded(p string) bool {
+	if e.split.dynamic(p) {
+		return true
+	}
 	for _, g := range e.cfg.excludes {
 		if globMatch(g, p) {
 			return true
@@ -168,12 +172,16 @@ func (e *exporter) plan(ctx context.Context) ([]planItem, error) {
 		}
 		switch r.info.Kind {
 		case "live":
-			e.diags.add(diagSpec{
-				code: CodeLive, severity: ax.SeverityError, route: r.label(), path: p,
-				message: "Live route " + p + " needs a server and cannot be exported",
-				hint:    "Exclude it with static.Exclude, or serve it from a Fletch server (hybrid mode)",
-			})
-			continue
+			if e.split == nil {
+				if !e.excluded(p) {
+					e.diags.add(diagSpec{
+						code: CodeLive, severity: ax.SeverityError, route: r.label(), path: p,
+						message: "Live route " + p + " needs a server and cannot be exported",
+						hint:    liveHint(r),
+					})
+				}
+				continue
+			}
 		case "html", "http":
 		default:
 			if !hasExt(p) {
@@ -209,6 +217,7 @@ func (e *exporter) plan(ctx context.Context) ([]planItem, error) {
 				continue
 			}
 			addItem(planItem{path: p, route: r, source: sourcePaths})
+			e.checkDynamicConflict("static.Paths("+quote(ps.route)+")", p)
 		}
 	}
 
@@ -221,8 +230,24 @@ func (e *exporter) plan(ctx context.Context) ([]planItem, error) {
 			continue
 		}
 		addItem(planItem{path: p, route: r, source: sourcePage})
+		e.checkDynamicConflict("static.Page("+quote(p)+")", p)
 	}
+	e.checkShellNames()
 	return items, nil
+}
+
+func (e *exporter) checkDynamicConflict(what, p string) {
+	if !e.split.dynamic(p) {
+		return
+	}
+	e.diags.add(diagSpec{code: CodeSplitConflict, severity: ax.SeverityError, path: p,
+		message: what + " exports " + p + ", which static.Dynamic declares backend-owned",
+		hint:    "A path is served by the static host or the backend, not both; drop one of the two"})
+}
+
+// liveHint is S001's hint: the way to export a Live page is a backend.
+func liveHint(r *route) string {
+	return "If this site has a backend, add static.Backend(\"https://app.example.com\") (see docs/static.md#split-deploy); otherwise exclude " + r.info.Path
 }
 
 func (e *exporter) buildPath(r *route, params Params) (string, error) {
@@ -252,11 +277,11 @@ func (e *exporter) checkExplicit(r *route, p string) bool {
 	if r == nil {
 		return true
 	}
-	if r.info.Kind == "live" {
+	if r.info.Kind == "live" && e.split == nil {
 		e.diags.add(diagSpec{
 			code: CodeLive, severity: ax.SeverityError, route: r.label(), path: p,
 			message: "Live route " + p + " needs a server and cannot be exported",
-			hint:    "Remove it from static.Paths/Page, or serve it from a Fletch server",
+			hint:    liveHint(r),
 		})
 		return false
 	}

@@ -1,0 +1,8 @@
+[
+  {
+    "code": "S022",
+    "severity": "error",
+    "message": "GitHub Pages can't proxy; static.Proxy() needs a host that does",
+    "hint": "Remove static.Proxy() or pick cloudflare/netlify/vercel"
+  }
+]

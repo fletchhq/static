@@ -1,0 +1,10 @@
+[
+  {
+    "code": "S024",
+    "severity": "error",
+    "path": "/counter",
+    "route": "counter /counter",
+    "message": "connect-src does not allow https://app.example.com wss://app.example.com, which the Live shell joins",
+    "hint": "Add https://app.example.com wss://app.example.com to connect-src in secure.Config, or drop static.CSPStrict"
+  }
+]

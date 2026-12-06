@@ -1,0 +1,8 @@
+[
+  {
+    "code": "S022",
+    "severity": "warning",
+    "message": "netlify proxies HTTP but is not known to proxy WebSockets, so Live joins the backend directly (LiveDirect)",
+    "hint": "Add static.LiveDirect() to make this explicit, or use the cloudflare target to proxy Live too"
+  }
+]

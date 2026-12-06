@@ -1,0 +1,23 @@
+[
+  {
+    "code": "S031",
+    "severity": "error",
+    "path": "/_fletch/contract",
+    "message": "backend speaks Live protocol 3, the exported shells protocol 2",
+    "hint": "Export the site and build the backend from the same Fletch version"
+  },
+  {
+    "code": "S031",
+    "severity": "error",
+    "path": "/_fletch/live/counter",
+    "message": "backend refused the shell's Live protocol 2 over WebSocket: runtime protocol 2, backend 3: redeploy the static site",
+    "hint": "Export the site and build the backend from the same Fletch version"
+  },
+  {
+    "code": "S031",
+    "severity": "error",
+    "path": "/_fletch/live/counter",
+    "message": "backend refused the shell's Live protocol 2: runtime protocol 2, backend 3: redeploy the static site",
+    "hint": "Export the site and build the backend from the same Fletch version"
+  }
+]

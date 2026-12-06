@@ -1,0 +1,9 @@
+[
+  {
+    "code": "S036",
+    "severity": "error",
+    "path": "/readyz",
+    "message": "backend http://127.0.0.1:1 is unreachable: dial tcp 127.0.0.1:1: connect: connection refused",
+    "hint": "Deploy or start the backend, then verify again"
+  }
+]

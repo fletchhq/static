@@ -128,6 +128,13 @@ type htmlFacts struct {
 	live      bool
 	csrfForms []string
 	jsPaths   []string
+	roots     []liveRoot
+}
+
+// liveRoot is the data-f-* state of one Live root element.
+type liveRoot struct {
+	sid, endpoint, fp, proto, build string
+	csrf                            bool
 }
 
 // csrfFields are hidden form fields that only a server can check.
@@ -183,6 +190,16 @@ func scanHTML(body []byte) htmlFacts {
 				case a.name == "data-f-live":
 					f.live = true
 				}
+			}
+			if _, ok := attrVal(attrs, "data-f-live"); ok {
+				var lr liveRoot
+				lr.sid, _ = attrVal(attrs, "data-f-sid")
+				lr.endpoint, _ = attrVal(attrs, "data-f-endpoint")
+				lr.fp, _ = attrVal(attrs, "data-f-fp")
+				lr.proto, _ = attrVal(attrs, "data-f-proto")
+				lr.build, _ = attrVal(attrs, "data-f-build")
+				_, lr.csrf = attrVal(attrs, "data-f-csrf")
+				f.roots = append(f.roots, lr)
 			}
 			switch name {
 			case "script":

@@ -1,0 +1,10 @@
+[
+  {
+    "code": "S024",
+    "severity": "info",
+    "path": "/counter",
+    "route": "counter /counter",
+    "message": "added https://app.example.com wss://app.example.com to connect-src, which the Live shell joins",
+    "hint": "List https://app.example.com wss://app.example.com in secure.Config to make this explicit"
+  }
+]

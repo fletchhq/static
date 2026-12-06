@@ -1,0 +1,10 @@
+[
+  {
+    "code": "S023",
+    "severity": "error",
+    "path": "/counter",
+    "route": "counter /counter",
+    "message": "Live shell /counter answered 401 at export; its Mount needs a user or redirects",
+    "hint": "Use static.LiveShell(\"counter\", static.Empty) or check live.IsShell(ctx) in Mount"
+  }
+]

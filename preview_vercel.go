@@ -27,6 +27,7 @@ type vercelPreview struct {
 	slash     bool
 	redirects []jsonRedirect
 	headers   []jsonHeader
+	rewrites  []jsonRedirect
 }
 
 type compiledRoute struct {
@@ -101,6 +102,16 @@ func (h *previewHandler) initVercel() error {
 			return err
 		}
 		v.redirects = append(v.redirects, jsonRedirect{re: re, names: names, dest: r.Destination, status: r.StatusCode})
+	}
+	for _, rw := range cfg.Rewrites {
+		if !strings.HasPrefix(rw.Destination, "/") {
+			continue
+		}
+		re, names, err := vercelSourceRegexp(rw.Source)
+		if err != nil {
+			return err
+		}
+		v.rewrites = append(v.rewrites, jsonRedirect{re: re, names: names, dest: rw.Destination})
 	}
 	for _, hd := range cfg.Headers {
 		re, _, err := vercelSourceRegexp(hd.Source)
@@ -300,6 +311,13 @@ func (h *previewHandler) serveVercelJSON(w http.ResponseWriter, r *http.Request)
 		if hd.re.MatchString(p) {
 			for _, kv := range hd.headers {
 				hdr.Set(kv.Key, kv.Value)
+			}
+		}
+	}
+	for _, rw := range v.rewrites {
+		if m := rw.re.FindStringSubmatch(p); file == "" && m != nil {
+			if f := strings.TrimPrefix(fillDest(rw.dest, rw.names, m[1:]), "/"); h.exists(f) {
+				file = f
 			}
 		}
 	}
