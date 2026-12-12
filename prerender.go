@@ -26,6 +26,7 @@ type WarmMode int
 const (
 	// AtBoot renders the whole plan in Warm, so a failing safety check stops
 	// startup and the first request is already a hit. It is the default.
+	// Keyed caches always render lazily.
 	AtBoot WarmMode = iota
 	// Lazy renders a planned path on its first cacheable request.
 	Lazy
@@ -47,6 +48,8 @@ func (o prerenderOption) applyPrerender(c *prerenderConfig) { o(c) }
 
 type prerenderConfig struct {
 	site        config
+	keyed       bool
+	variant     func(*http.Request) string
 	globs       []string
 	mode        WarmMode
 	revalidate  time.Duration
@@ -121,6 +124,11 @@ type snapshot struct {
 	live bool
 }
 
+type flightKey struct {
+	cacheKey
+	gen uint64
+}
+
 type flight struct {
 	done chan struct{}
 	snap *snapshot
@@ -132,7 +140,7 @@ type Prerenderer struct {
 	app App
 	cfg prerenderConfig
 
-	snaps atomic.Pointer[map[string]*snapshot]
+	snaps atomic.Pointer[map[cacheKey]*snapshot]
 
 	planMu sync.Mutex // serializes planning
 
@@ -140,10 +148,13 @@ type Prerenderer struct {
 	engine      *exporter
 	plan        map[string]planItem
 	planned     bool
+	hostPlans   map[string]*hostPlan
+	added       map[string]bool
+	rendering   int
 	epoch       uint64
 	allAt       uint64
 	invalidated map[string]uint64
-	flights     map[string]*flight
+	flights     map[flightKey]*flight
 }
 
 // Prerender returns a Prerenderer for app. Install its Middleware inside
@@ -157,20 +168,21 @@ func Prerender(app App, opts ...PrerenderOption) *Prerenderer {
 		app:         app,
 		cfg:         prerenderConfig{skipCookies: defaultSkipCookies},
 		invalidated: map[string]uint64{},
-		flights:     map[string]*flight{},
+		flights:     map[flightKey]*flight{},
 	}
 	for _, o := range opts {
 		o.applyPrerender(&p.cfg)
 	}
-	empty := map[string]*snapshot{}
+	empty := map[cacheKey]*snapshot{}
 	p.snaps.Store(&empty)
 	return p
 }
 
-// Warm plans the paths and, under AtBoot, renders them all. A failing safety
-// check is returned as a *PrerenderError, which should stop startup.
+// Warm plans the paths. Path-only caches in AtBoot mode also render them
+// and return failing safety checks as a *PrerenderError. Keyed caches defer
+// host selection and safety checks until the first cacheable request.
 func (p *Prerenderer) Warm(ctx context.Context) error {
-	if p.cfg.mode == Lazy {
+	if p.cfg.mode == Lazy || p.cfg.keyed {
 		_, _, err := p.loadPlan(ctx, true)
 		return err
 	}
@@ -178,10 +190,11 @@ func (p *Prerenderer) Warm(ctx context.Context) error {
 }
 
 // Refresh re-plans and re-renders every path, then swaps in the new
-// snapshots at once. On error the current snapshots stay.
+// snapshots at once. Keyed caches instead flush on successful planning
+// and fill lazily. On error the current snapshots stay.
 func (p *Prerenderer) Refresh(ctx context.Context) error {
 	e, plan, err := p.loadPlan(ctx, true)
-	if err != nil {
+	if err != nil || p.cfg.keyed {
 		return err
 	}
 	p.mu.Lock()
@@ -200,7 +213,7 @@ func (p *Prerenderer) Refresh(ctx context.Context) error {
 	for range min(runtime.GOMAXPROCS(0), max(len(paths), 1)) {
 		wg.Go(func() {
 			for i := range jobs {
-				snap, fail, reason := p.render(ctx, e, plan[paths[i]])
+				snap, fail, reason := p.render(ctx, e, plan[paths[i]], cacheKey{})
 				if len(fail) > 0 {
 					failMu.Lock()
 					failing = append(failing, fail...)
@@ -231,10 +244,10 @@ func (p *Prerenderer) Refresh(ctx context.Context) error {
 	if p.allAt != gen {
 		return nil // a later Refresh owns the swap
 	}
-	m := make(map[string]*snapshot, len(paths))
+	m := make(map[cacheKey]*snapshot, len(paths))
 	for i, path := range paths {
 		if p.genLocked(path) == gen {
-			m[path] = snaps[i]
+			m[cacheKey{path: path}] = snaps[i]
 		}
 	}
 	p.snaps.Store(&m)
@@ -248,6 +261,10 @@ func (p *Prerenderer) Invalidate(paths ...string) {
 	if len(paths) == 0 {
 		return
 	}
+	if p.cfg.keyed {
+		p.evict("", "", paths)
+		return
+	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.epoch++
@@ -255,7 +272,7 @@ func (p *Prerenderer) Invalidate(paths ...string) {
 	var plan map[string]planItem
 	for _, path := range paths {
 		p.invalidated[path] = p.epoch
-		delete(m, path)
+		delete(m, cacheKey{path: path})
 		if _, ok := p.plan[path]; ok || !p.planned || p.engine == nil || !p.selected(path) || p.engine.excluded(path) {
 			continue
 		}
@@ -313,14 +330,17 @@ func (p *Prerenderer) cacheable(r *http.Request) bool {
 }
 
 func (p *Prerenderer) lookup(r *http.Request) *snapshot {
-	path := r.URL.Path
-	if s := (*p.snaps.Load())[path]; s != nil {
+	k, ok := p.requestKey(r)
+	if !ok {
+		return nil
+	}
+	if s := (*p.snaps.Load())[k]; s != nil {
 		if p.cfg.revalidate > 0 && time.Since(s.renderedAt) >= p.cfg.revalidate {
-			p.start(path, s)
+			p.start(k, s)
 		}
 		return s
 	}
-	f := p.start(path, nil)
+	f := p.start(k, nil)
 	if f == nil {
 		return nil
 	}
@@ -334,20 +354,43 @@ func (p *Prerenderer) lookup(r *http.Request) *snapshot {
 
 // start begins, or joins, the single render of path for its current
 // generation. old is the stale snapshot a revalidation keeps on failure.
-func (p *Prerenderer) start(path string, old *snapshot) *flight {
+func (p *Prerenderer) start(k cacheKey, old *snapshot) *flight {
 	if !p.isPlanned() {
 		if _, _, err := p.loadPlan(context.Background(), false); err != nil {
 			p.reportErr("", err)
 		}
 	}
 	p.mu.Lock()
+	if p.engine == nil {
+		p.mu.Unlock()
+		return nil
+	}
+	e := p.engine
+	it, ok := p.plan[k.path]
+	if p.cfg.keyed {
+		hp, err := p.hostPlanLocked(k.host)
+		if hp == nil {
+			p.mu.Unlock()
+			if err != nil {
+				p.reportErr(k.path, err)
+			}
+			return nil
+		}
+		e = hp.engine
+		it, ok = hp.items[k.path]
+		if !ok && p.added[k.path] {
+			r := e.publicRoute(k.path)
+			if r != nil && r.pat.hasParams() && r.info.Kind != "mount" {
+				it, ok = planItem{path: k.path, route: r, source: sourcePage}, true
+			}
+		}
+	}
 	defer p.mu.Unlock()
-	it, ok := p.plan[path]
-	if !ok || p.engine == nil {
+	if !ok {
 		return nil
 	}
 	// A flight may have stored a snapshot after the caller read the map.
-	if cur := (*p.snaps.Load())[path]; cur != old {
+	if cur := (*p.snaps.Load())[k]; cur != old {
 		if old != nil || cur == nil {
 			return nil
 		}
@@ -355,28 +398,24 @@ func (p *Prerenderer) start(path string, old *snapshot) *flight {
 		close(f.done)
 		return f
 	}
-	gen := p.genLocked(path)
-	key := strconv.FormatUint(gen, 10) + " " + path
+	key := flightKey{k, p.genLocked(k.path)}
 	if f, ok := p.flights[key]; ok {
 		return f
 	}
+	// Revalidation replaces an existing key, even when every slot is full.
+	// Count detached renders until they actually finish.
+	if p.cfg.keyed && (p.rendering >= maxKeyedEntries || old == nil && len(*p.snaps.Load())+p.rendering >= maxKeyedEntries) {
+		return nil
+	}
 	f := &flight{done: make(chan struct{})}
 	p.flights[key] = f
-	e := p.engine
-	go func() {
-		defer func() {
-			p.mu.Lock()
-			delete(p.flights, key)
-			p.mu.Unlock()
-			close(f.done)
-		}()
-		f.snap = p.renderAndStore(e, it, gen, old)
-	}()
+	p.rendering++
+	go p.renderAndStore(e, it, key, f, old)
 	return f
 }
 
-func (p *Prerenderer) renderAndStore(e *exporter, it planItem, gen uint64, old *snapshot) *snapshot {
-	snap, failing, reason := p.render(context.Background(), e, it)
+func (p *Prerenderer) renderAndStore(e *exporter, it planItem, key flightKey, f *flight, old *snapshot) {
+	snap, failing, reason := p.render(context.Background(), e, it, key.cacheKey)
 	switch {
 	case len(failing) > 0:
 		p.reportErr(it.path, &PrerenderError{Diagnostics: failing})
@@ -392,19 +431,35 @@ func (p *Prerenderer) renderAndStore(e *exporter, it planItem, gen uint64, old *
 	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if gen == p.genLocked(it.path) {
+	defer close(f.done)
+	p.rendering--
+	// Eviction detaches the old flight. Neither publish to its waiters nor
+	// remove a newer flight that has since claimed the same key.
+	if p.flights[key] != f {
+		return
+	}
+	delete(p.flights, key)
+	f.snap = snap
+	if key.gen == p.genLocked(it.path) {
 		m := maps.Clone(*p.snaps.Load())
-		m[it.path] = snap
+		m[key.cacheKey] = snap
 		p.snaps.Store(&m)
 	}
-	return snap
 }
 
 // render runs one path through the export engine. It returns the failing
 // diagnostics, or a snapshot; a live snapshot comes with the reason it is not
 // cached.
-func (p *Prerenderer) render(ctx context.Context, e *exporter, it planItem) (*snapshot, []Diagnostic, error) {
+func (p *Prerenderer) render(ctx context.Context, e *exporter, it planItem, k cacheKey) (*snapshot, []Diagnostic, error) {
 	run := e.fork()
+	if k.host != "" {
+		site := *run.site
+		site.Host = k.host
+		run.site, run.reqHost = &site, k.host
+		if k.variant != "" {
+			ctx = context.WithValue(ctx, variantContextKey{}, k.variant)
+		}
+	}
 	res := run.fetch(ctx, it.path, acceptFor(it.path))
 	run.accept(it.path, it.route, it.source, res)
 	pg := run.pages[it.path]
@@ -424,13 +479,20 @@ func (p *Prerenderer) render(ctx context.Context, e *exporter, it planItem) (*sn
 	if len(failing) > 0 {
 		return nil, failing, nil
 	}
+	if p.cfg.keyed && reason == nil && !keyedHeadersSafe(res.header) {
+		reason = fmt.Errorf("static: %s has private or unsupported variation headers; served live", it.path)
+	}
 	if pg == nil && reason == nil {
 		reason = fmt.Errorf("static: %s answered %d; only 2xx responses are prerendered, so it is served live", it.path, res.status)
 	}
 	if reason != nil {
 		return &snapshot{live: true, renderedAt: time.Now()}, nil, reason
 	}
-	return newSnapshot(pg), nil, nil
+	snap := newSnapshot(pg)
+	if k.variant != "" {
+		snap.header.Set("Cache-Control", "private, no-store")
+	}
+	return snap, nil, nil
 }
 
 // loadPlan builds the engine and the plan once, or again when force is set.
@@ -452,6 +514,13 @@ func (p *Prerenderer) loadPlan(ctx context.Context, force bool) (*exporter, map[
 		}
 		return nil, nil, err
 	}
+	if p.cfg.keyed {
+		p.hostPlans = map[string]*hostPlan{}
+		p.added = map[string]bool{}
+		clear(p.flights)
+		empty := map[cacheKey]*snapshot{}
+		p.snaps.Store(&empty)
+	}
 	p.engine, p.plan = e, plan
 	return e, plan, nil
 }
@@ -469,6 +538,9 @@ func (p *Prerenderer) buildPlan(ctx context.Context) (*exporter, map[string]plan
 		return nil, nil, err
 	}
 	e.base = ""
+	if p.cfg.keyed {
+		return e, nil, e.prepareKeyed(ctx)
+	}
 	if err := e.loadRoutes(); err != nil {
 		return nil, nil, err
 	}

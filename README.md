@@ -46,6 +46,8 @@ fletch export --serve
 
 You do not have to export an entire application to get static speed on hot routes. `static.Prerender` caches rendered snapshots inside a live Fletch app with strong `ETag`/`304`, precomputed `br`/`gzip`, hashed CSP replacement, single-flight stale-while-revalidate, and on-demand invalidation (`Invalidate`, `Refresh`, and multi-node fan-out via `static.InvalidateOn`).
 
+Snapshots share a path-only cache by default. For public tenant pages, validate the tenant before the middleware and choose `static.WithHostKey()` or `static.WithCacheKeyFunc(fn)` for host plus public variant. Both fill lazily, cap admissions at 4,096 entries, and support `InvalidateHost`. Custom variants also support `InvalidateKey`. See [tenant cache keys](docs/static.md#tenant-cache-keys) before enabling either option.
+
 If you prefer a single self-contained binary, embed a `plain` export with `//go:embed all:dist` and serve it with `static.FromFS`. It reads `static-manifest.json` for clean URLs, redirects, custom headers, `404.html`, strong `ETag`/`304`, and `br`/`gzip`.
 
 ## Packages

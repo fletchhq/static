@@ -426,6 +426,35 @@ pre.Refresh(ctx)
 - **Multi-node invalidation**: Call `static.InvalidateOn(ctx, sub, pre)` to fan out invalidations across nodes (`sub` is structurally compatible with `fletch/pubsub`).
 - **Embedded `plain` exports (`FromFS`)**: Embed a `plain` export (`//go:embed all:dist`) and serve it with `static.FromFS(sub)` for clean URLs, redirects, headers, `404.html`, strong `ETag`/`304`, and `br`/`gzip`.
 
+### Tenant cache keys
+
+By default, `/pricing` has one snapshot across **all** hosts. If the page differs by site, add `static.WithHostKey()` to `static.Prerender`. For multiple public editions per site, use `static.WithCacheKeyFunc` instead:
+
+```go
+pre := static.Prerender(app, static.Routes("/pricing"),
+    static.WithCacheKeyFunc(func(r *http.Request) string {
+        switch r.Header.Get("Accept-Language") {
+        case "en", "fr":
+            return r.Header.Get("Accept-Language")
+        default:
+            return "" // serve live
+        }
+    }),
+)
+```
+
+Validate the tenant **before every lookup**, including hits. Apply trusted proxy handling first. The cache uses `router.NormalizeHost(r.Host)` (lowercase, no port or trailing dot), never raw `X-Forwarded-Host`. A valid hostname does not prove ownership. Allow only known public hosts and variants. Keep signed-in, preview and tokenized pages live. Never use the render's loopback address as authorization.
+
+The key always includes host and path. The custom function adds an opaque variant of 1 to 256 bytes. Invalid hosts and empty or oversized variants bypass the cache. A nil function or a second key option panics. During rendering, read `edition, ok := static.CacheKey(r.Context())` and use `r.Host` for the tenant. The synthetic GET uses the configured scheme and normalized host, without the visitor's headers or context. `ok` is false on live requests and without a custom key. Custom snapshots send `Cache-Control: private, no-store` downstream. Both modes reject `Vary` fields other than `Accept-Encoding`.
+
+`Warm` validates shared settings and enumerates `Paths`. Hosts aren't enumerable, so even `AtBoot` defers rendering and safety checks until a cacheable request. Use `WithErrorReporter` for render failures. `Routes` filters the matching host's plan. Use `Page` for a public path served by a mount. Each prerenderer admits up to 4,096 keyed entries, including pending fills and live markers. New keys go live at capacity until invalidation frees space.
+
+- `pre.InvalidateHost("shop.test", "/pricing")` drops all editions of that path on one normalized host.
+- `pre.InvalidateKey("fr")` drops the exact custom variant across hosts. Both methods accept optional paths. Omit paths for the entire scope. Invalid scopes or incompatible modes return an error without eviction.
+- `pre.Invalidate("/pricing")` and `InvalidateOn` apply across hosts and variants. Only path-wide invalidation can add newly published parameterized paths. `Refresh(ctx)` replaces the plan and flushes entries only on success.
+
+Before reassigning a domain, stop serving the old tenant and invalidate its host on every node, or include the ownership generation in the variant.
+
 ## Feeds
 
 `fletch.page/static/feed` generates RSS 2.0, Atom 1.0, and JSON Feed 1.1 documents with deterministic output and no internal clock reads.

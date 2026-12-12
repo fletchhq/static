@@ -60,10 +60,13 @@ func reserved(p string) bool {
 }
 
 func (e *exporter) loadRoutes() error {
-	for _, info := range e.app.Router().RouteTable() {
-		if info.Host != "" && info.Host != e.host {
-			continue
-		}
+	return e.loadRouteTable(slices.DeleteFunc(e.app.Router().RouteTable(), func(info router.Route) bool {
+		return info.Host != "" && info.Host != e.host
+	}))
+}
+
+func (e *exporter) loadRouteTable(table []router.Route) error {
+	for _, info := range table {
 		pat, err := compilePattern(info.Path)
 		if err != nil {
 			return fmt.Errorf("static: route %s: %w", info.Path, err)
@@ -155,10 +158,17 @@ func (e *exporter) excluded(p string) bool {
 }
 
 func (e *exporter) plan(ctx context.Context) ([]planItem, error) {
+	return e.planFor(ctx, nil)
+}
+
+func (e *exporter) planFor(ctx context.Context, winner func(string) *route) ([]planItem, error) {
 	var items []planItem
 	seen := map[string]bool{}
 	addItem := func(it planItem) {
 		if seen[it.path] || e.excluded(it.path) {
+			return
+		}
+		if winner != nil && it.route != winner(it.path) {
 			return
 		}
 		seen[it.path] = true
@@ -225,7 +235,15 @@ func (e *exporter) plan(ctx context.Context) ([]planItem, error) {
 		if !strings.HasPrefix(p, "/") {
 			return nil, fmt.Errorf("static: Page(%q): path must start with /", p)
 		}
-		r := e.routeFor(p)
+		var r *route
+		if winner != nil {
+			r = winner(p)
+			if r == nil {
+				continue
+			}
+		} else {
+			r = e.routeFor(p)
+		}
 		if !e.checkExplicit(r, p) {
 			continue
 		}
